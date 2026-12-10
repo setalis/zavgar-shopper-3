@@ -16,7 +16,7 @@ const { t } = useTrans();
 const { localized } = useLocalizedRoute();
 
 const brandHref = (brand: BrandName): string =>
-    localized(shop.brand.url({ brand: brand.slug }));
+    localized(shop.brand.url({ brand: brand.slug ?? '' }));
 
 const brandLabel = (name: string): string =>
     t('shop.product.brand_products', { name });

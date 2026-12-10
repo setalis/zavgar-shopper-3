@@ -62,7 +62,6 @@ return [
     'previous_order' => 'Попереднє замовлення',
     'next_order' => 'Наступне замовлення',
     'event' => 'Подія',
-    'adjustment' => 'Коригування',
     'is_enabled' => 'Увімкнено',
     'is_disabled' => 'Вимкнено',
 
@@ -145,7 +144,6 @@ return [
     'global_search' => 'Глобальний пошук',
     'display_shortcuts' => 'Показати скорочення',
     'go_to_documentation' => 'Перейти до документації',
-    'search' => 'Пошук вмісту',
     'icon_no_result' => 'Відповідних іконок не знайдено',
     'selection' => 'Вибір',
     'sign_in_as' => 'Увійшли як',

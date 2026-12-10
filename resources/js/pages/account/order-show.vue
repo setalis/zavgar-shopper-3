@@ -48,9 +48,12 @@ type Order = {
     shipping_status: string;
     price_amount: number;
     tax_amount: number | null;
+    shipping_amount?: number | null;
+    shipping_service_name?: string | null;
     currency_code: string;
     items: OrderItem[];
     shipping_address: Address | null;
+    shipping_carrier?: { name?: string | null } | null;
     shipping_option?: OrderShipping | null;
 };
 
@@ -59,7 +62,12 @@ const props = defineProps<{ order: Order }>();
 const { t } = useTrans();
 const { localized } = useLocalizedRoute();
 
-const shippingPrice = props.order.shipping_option?.price ?? 0;
+const shippingPrice =
+    props.order.shipping_amount ?? props.order.shipping_option?.price ?? 0;
+const carrierName =
+    props.order.shipping_carrier?.name ??
+    props.order.shipping_option?.carrier?.name ??
+    null;
 const itemsTotal =
     props.order.price_amount - (props.order.tax_amount ?? 0) - shippingPrice;
 
@@ -182,10 +190,12 @@ function formatDate(value: string): string {
                         <dt class="text-ink-mute">
                             {{ t('account.order_show.summary.delivery') }}
                             <span
-                                v-if="order.shipping_option?.carrier?.name"
+                                v-if="carrierName || order.shipping_service_name"
                                 class="text-ink-faint"
                                 >({{
-                                    order.shipping_option.carrier.name
+                                    [carrierName, order.shipping_service_name]
+                                        .filter(Boolean)
+                                        .join(' · ')
                                 }})</span
                             >
                         </dt>

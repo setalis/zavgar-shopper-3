@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Checkout;
 
 use Shopper\Core\Models\Carrier;
+use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Zone;
 use Shopper\Shipping\DataTransferObjects\Address as ShippingAddress;
@@ -103,12 +104,14 @@ final class FetchDeliveryRates
 
         $carrierOptions = $zone->shippingOptions()
             ->where('is_enabled', true)
-            ->get()
-            ->keyBy('id');
+            ->get();
 
         return $rates->map(function ($rate) use ($carriers, $carrierOptions, $service): array {
             $carrier = $carriers->get($rate->carrierCode);
-            $option = is_int($rate->serviceCode) ? $carrierOptions->get($rate->serviceCode) : null;
+            $serviceCode = (string) $rate->serviceCode;
+            $option = $carrierOptions->first(
+                fn (CarrierOption $carrierOption): bool => (string) ($carrierOption->public_id ?? $carrierOption->id) === $serviceCode,
+            );
 
             return [
                 'service_code' => $rate->serviceCode,

@@ -57,9 +57,9 @@ final class CheckoutController extends Controller
             return redirect()->route('shop.cart');
         }
 
+        $context = $this->cart->totals($cart);
         $cart->load(['lines.purchasable.media']);
         $localizeCatalog->cart($cart);
-        $context = $this->cart->totals($cart);
 
         $checkoutCartId = session()->get('checkout_cart_id');
 
@@ -218,6 +218,7 @@ final class CheckoutController extends Controller
                 $cart,
                 $selected['carrier_code'].':'.$selected['service_code'],
                 (int) $selected['amount'],
+                $selected['service_name'],
             ));
 
             if ($error) {

@@ -2,7 +2,7 @@
 /// <reference path="./generated.d.ts" />
 
 import type {
-    Address,
+    Address as BaseAddress,
     Brand as BaseBrand,
     Cart as BaseCart,
     CartLine as BaseCartLine,
@@ -20,7 +20,6 @@ export { isNoDivisionCurrency } from '@/lib/format';
 export { AddressType, ProductType } from '@shopperlabs/shopper-types';
 
 export type {
-    Address,
     Channel,
     Country,
     Media,
@@ -29,6 +28,14 @@ export type {
     Price,
     ShippingStatus,
 } from '@shopperlabs/shopper-types';
+
+type WithNumericId<T> = Omit<T, 'id'> & { id: number };
+
+export type Address = Omit<BaseAddress, 'id' | 'country_id' | 'user_id'> & {
+    id: number;
+    country_id?: number | null;
+    user_id?: number | null;
+};
 
 type AddressData = App.DTO.AddressData;
 type CountryByZoneData = App.DTO.CountryByZoneData;
@@ -71,12 +78,12 @@ export type HomepageBanner = {
     accent_image: string | null;
 };
 
-export type Brand = BaseBrand &
+export type Brand = WithNumericId<BaseBrand> &
     WithStorefrontMedia & {
         products_count?: number;
     };
 
-export type Category = BaseCategory &
+export type Category = WithNumericId<BaseCategory> &
     WithStorefrontMedia & {
         products_count?: number;
     };
@@ -100,7 +107,14 @@ export type Collection = BaseCollection &
         products_count?: number;
     };
 
-export type ProductVariant = BaseProductVariant & WithStorefrontMedia;
+export type ProductVariant = Omit<
+    BaseProductVariant,
+    'id' | 'product_id'
+> &
+    WithStorefrontMedia & {
+        id: number;
+        product_id: number;
+    };
 
 export type StorefrontPrice = {
     amount: number;
@@ -108,8 +122,13 @@ export type StorefrontPrice = {
     from: boolean;
 };
 
-export type Product = Omit<BaseProduct, 'brand' | 'variants'> &
+export type Product = Omit<
+    BaseProduct,
+    'brand' | 'variants' | 'id' | 'brand_id'
+> &
     WithStorefrontMedia & {
+        id: number;
+        brand_id: number | null;
         brand?: Brand | null;
         variants?: ProductVariant[];
         related_products?: Product[];
@@ -180,7 +199,8 @@ export type VariantOptions = {
     hasStructuredAttributes: boolean;
 };
 
-export type CartLine = BaseCartLine & {
+export type CartLine = Omit<BaseCartLine, 'id'> & {
+    id: number;
     purchasable: Product | ProductVariant;
 };
 
@@ -194,7 +214,7 @@ export type CartContext = {
     lineSubtotals: Record<number, number>;
 };
 
-export type Cart = BaseCart & {
+export type Cart = Omit<BaseCart, 'lines'> & {
     lines: CartLine[];
 };
 
@@ -220,7 +240,7 @@ export type DeliveryOption = {
     description: string | null;
     currency: string;
     amount: number;
-    estimated_days: number | null;
+    estimated_days: string | number | null;
 };
 
 export type ZoneSession = {

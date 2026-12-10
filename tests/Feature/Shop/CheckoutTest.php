@@ -204,7 +204,11 @@ test('authenticated customers can place a cash-on-delivery order', function (): 
 
     expect($order)->not->toBeNull()
         ->and($order->payment_method_id)->toBe($catalog['paymentMethod']->id)
-        ->and($order->email)->toBe($user->email);
+        ->and($order->email)->toBe($user->email)
+        ->and($order->shipping_option_id)->toBe($catalog['shippingOption']->id)
+        ->and($order->shipping_carrier_id)->toBe($catalog['shippingOption']->carrier_id)
+        ->and($order->shipping_service_code)->toBe((string) ($catalog['shippingOption']->public_id ?? $catalog['shippingOption']->id))
+        ->and($order->shipping_service_name)->toBe($catalog['shippingOption']->name);
 
     $this->get(route('shop.checkout.success', $order))
         ->assertOk()

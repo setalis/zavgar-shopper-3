@@ -309,13 +309,14 @@ const outOfStock = computed<boolean>(() => {
     if (hasVariants.value) {
         if (selectedVariant.value) {
             return (
-                selectedVariant.value.stock <= 0 &&
+                (selectedVariant.value.stock ?? 0) <= 0 &&
                 !selectedVariant.value.allow_backorder
             );
         }
 
         return (props.product.variants ?? []).every(
-            (variant) => variant.stock <= 0 && !variant.allow_backorder,
+            (variant) =>
+                (variant.stock ?? 0) <= 0 && !variant.allow_backorder,
         );
     }
 
@@ -833,7 +834,7 @@ function submitReview(): void {
                                 :key="variant.id"
                                 :value="variant.id.toString()"
                                 :disabled="
-                                    variant.stock <= 0 &&
+                                    (variant.stock ?? 0) <= 0 &&
                                     !variant.allow_backorder
                                 "
                                 class="h-auto rounded-sm border border-rule-strong px-4 py-2.5 text-sm font-semibold data-[state=on]:border-brand data-[state=on]:bg-primary data-[state=on]:text-paper"

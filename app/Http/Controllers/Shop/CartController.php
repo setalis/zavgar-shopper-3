@@ -33,9 +33,9 @@ final class CartController extends Controller
     public function index(LocalizeCatalog $localizeCatalog, BuildBundleComposition $buildBundleComposition): Response
     {
         $cart = $this->cart->current();
+        $cartContext = $cart ? $this->cart->totals($cart) : null;
 
         $cart?->load(['lines.purchasable.media']);
-
         $localizeCatalog->cart($cart);
 
         $cart?->lines
@@ -47,7 +47,7 @@ final class CartController extends Controller
 
         return Inertia::render('shop/cart', [
             'cart' => $cart,
-            'cartContext' => $cart ? $this->cart->totals($cart) : null,
+            'cartContext' => $cartContext,
         ]);
     }
 

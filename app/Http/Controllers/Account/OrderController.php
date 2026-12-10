@@ -43,6 +43,7 @@ final class OrderController extends Controller
             'shippingAddress',
             'billingAddress',
             'shippingOption.carrier',
+            'shippingCarrier',
         ]);
 
         $order->shippingAddress?->append('full_name');

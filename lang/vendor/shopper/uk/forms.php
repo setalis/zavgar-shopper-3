@@ -190,6 +190,7 @@ return [
         'start_processing' => 'Почати обробку',
         'mark_paid' => 'Позначити як оплачене',
         'capture_payment' => 'Списати оплату',
+        'refund' => 'Повернути кошти',
         'mark_complete' => 'Позначити як виконане',
         'cancel_order' => 'Скасувати замовлення',
         'mark_delivered' => 'Позначити як доставлене',

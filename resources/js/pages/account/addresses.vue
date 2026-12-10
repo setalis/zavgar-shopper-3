@@ -88,7 +88,7 @@ function startEdit(address: Address): void {
     form.city = address.city;
     form.state = address.state ?? '';
     form.phone_number = address.phone_number ?? '';
-    form.country_id = address.country_id;
+    form.country_id = address.country_id ?? null;
     form.type = address.type;
     open.value = true;
 }

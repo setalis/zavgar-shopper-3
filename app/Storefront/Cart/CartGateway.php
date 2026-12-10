@@ -86,9 +86,9 @@ final readonly class CartGateway
         $this->cartManager->addAddress($cart, $type, $data);
     }
 
-    public function setShippingMethod(Cart $cart, string $optionId, int $amount): void
+    public function setShippingMethod(Cart $cart, string $optionId, int $amount, ?string $serviceName = null): void
     {
-        $this->cartManager->setShippingMethod($cart, $optionId, $amount);
+        $this->cartManager->setShippingMethod($cart, $optionId, $amount, $serviceName);
     }
 
     public function setPaymentMethod(Cart $cart, int $paymentMethodId): void
