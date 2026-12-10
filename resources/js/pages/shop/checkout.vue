@@ -31,7 +31,6 @@ type ShippingAddressForm = {
     last_name: string;
     street_address: string;
     street_address_plus: string;
-    postal_code: string;
     city: string;
     state: string;
     phone_number: string;
@@ -92,7 +91,6 @@ const addressForm = useForm<ShippingAddressForm>({
     last_name: props.shippingAddress?.last_name ?? '',
     street_address: props.shippingAddress?.street_address ?? '',
     street_address_plus: props.shippingAddress?.street_address_plus ?? '',
-    postal_code: props.shippingAddress?.postal_code ?? '',
     city: props.shippingAddress?.city ?? '',
     state: props.shippingAddress?.state ?? '',
     phone_number: props.shippingAddress?.phone_number ?? '',
@@ -183,7 +181,6 @@ function selectAddress(address: Address): void {
     addressForm.last_name = address.last_name ?? '';
     addressForm.street_address = address.street_address ?? '';
     addressForm.street_address_plus = address.street_address_plus ?? '';
-    addressForm.postal_code = address.postal_code ?? '';
     addressForm.city = address.city ?? '';
     addressForm.state = address.state ?? '';
     addressForm.phone_number = address.phone_number ?? '';
@@ -227,7 +224,6 @@ function submitAddress(): void {
                       last_name: data.last_name,
                       street_address: data.street_address,
                       street_address_plus: data.street_address_plus,
-                      postal_code: data.postal_code,
                       city: data.city,
                       state: data.state,
                       phone_number: data.phone_number,
@@ -567,21 +563,6 @@ function lineName(line: Cart['lines'][number]): string {
                                     class="text-xs text-destructive"
                                 >
                                     {{ addressForm.errors.city }}
-                                </p>
-                            </div>
-                            <div class="grid gap-2">
-                                <Label for="postal_code">
-                                    {{ t('shop.checkout.postal_code') }}
-                                </Label>
-                                <Input
-                                    id="postal_code"
-                                    v-model="addressForm.postal_code"
-                                />
-                                <p
-                                    v-if="addressForm.errors.postal_code"
-                                    class="text-xs text-destructive"
-                                >
-                                    {{ addressForm.errors.postal_code }}
                                 </p>
                             </div>
                             <div class="grid gap-2">

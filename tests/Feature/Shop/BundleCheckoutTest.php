@@ -144,7 +144,6 @@ function checkoutBundle(int $quantity): void
         'email' => 'guest@example.com',
         'street_address' => 'Khreshchatyk 1',
         'street_address_plus' => null,
-        'postal_code' => '01001',
         'city' => 'Kyiv',
         'state' => null,
         'phone_number' => '0955807707',

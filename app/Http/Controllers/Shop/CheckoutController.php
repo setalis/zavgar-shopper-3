@@ -126,7 +126,6 @@ final class CheckoutController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'street_address' => ['required', 'string', 'max:255'],
             'street_address_plus' => ['nullable', 'string', 'max:255'],
-            'postal_code' => ['required', 'string', 'max:20'],
             'city' => ['required', 'string', 'max:255'],
             'state' => ['nullable', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:20'],
@@ -150,7 +149,7 @@ final class CheckoutController extends Controller
 
         $data = Arr::only($data, [
             'first_name', 'last_name', 'street_address', 'street_address_plus',
-            'postal_code', 'city', 'state', 'phone_number',
+            'city', 'state', 'phone_number',
         ]);
 
         $zone = ZoneSessionManager::getSession();
@@ -164,7 +163,7 @@ final class CheckoutController extends Controller
                 'last_name' => $data['last_name'],
                 'address_1' => $data['street_address'],
                 'address_2' => $data['street_address_plus'] ?? null,
-                'postal_code' => $data['postal_code'],
+                'postal_code' => '',
                 'city' => $data['city'],
                 'phone' => $data['phone_number'] ?? null,
                 'country_id' => $zone?->countryId,
