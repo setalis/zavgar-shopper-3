@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\NovaPoshtaDeliveryType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -44,6 +45,30 @@ test('guest order shows the email and phone entered at checkout', function (): v
         ->assertSee('mailto:guest@example.com', false)
         ->assertSee('0955807707')
         ->assertDontSee(__('shopper::pages/orders.customer_infos_empty'));
+});
+
+test('nova poshta orders show the delivery type, city and branch', function (): void {
+    $order = Order::factory()->create([
+        'currency_code' => 'UAH',
+        'metadata' => json_encode(['nova_poshta' => [
+            'type' => NovaPoshtaDeliveryType::Postomat->value,
+            'city_name' => 'м. Київ',
+            'warehouse_name' => 'Поштомат №5001: вул. Хрещатик, 1',
+        ]]),
+    ]);
+
+    Livewire::test(OrderCustomer::class, ['order' => $order])
+        ->assertSee(NovaPoshtaDeliveryType::Postomat->getLabel())
+        ->assertSee('м. Київ')
+        ->assertSee('Поштомат №5001: вул. Хрещатик, 1')
+        ->assertSee(__('backend.nova_poshta.carrier_tariff'));
+});
+
+test('orders without nova poshta details hide the nova poshta block', function (): void {
+    $order = Order::factory()->create(['currency_code' => 'UAH']);
+
+    Livewire::test(OrderCustomer::class, ['order' => $order])
+        ->assertDontSee(__('backend.nova_poshta.carrier_tariff'));
 });
 
 test('guest order without an email shows the empty contact message', function (): void {

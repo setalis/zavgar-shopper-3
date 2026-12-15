@@ -72,6 +72,7 @@ final readonly class PlaceOrder
         try {
             $order = DB::transaction(fn (): Order => $this->createOrderFromCart->execute(
                 $cart,
+                afterCreate: fn (Order $order) => $this->attachNovaPoshtaDelivery($order, $checkout),
                 honoursPayment: $honoursPayment,
             ));
 
@@ -85,5 +86,26 @@ final readonly class PlaceOrder
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $checkout
+     */
+    private function attachNovaPoshtaDelivery(Order $order, array $checkout): void
+    {
+        $delivery = data_get($checkout, 'nova_poshta');
+
+        if (blank($delivery) || blank(data_get($checkout, 'shipping_option.0.nova_poshta_type'))) {
+            return;
+        }
+
+        $order->mergeCasts(['metadata' => 'array']);
+
+        $order->update([
+            'metadata' => [
+                ...($order->metadata ?? []),
+                'nova_poshta' => $delivery,
+            ],
+        ]);
     }
 }

@@ -508,4 +508,26 @@ return [
             'duplicate' => 'Ця складова вже є в комплекті.',
         ],
     ],
+    'nova_poshta' => [
+        'carrier' => 'Нова Пошта',
+        'carrier_tariff' => 'За тарифами перевізника',
+        'warehouse_number' => 'Відділення №:number',
+        'postomat_number' => 'Поштомат №:number',
+        'house' => 'буд. :house',
+        'flat' => 'кв. :flat',
+        'types' => [
+            'warehouse' => 'Відділення Нової Пошти',
+            'postomat' => 'Поштомат Нової Пошти',
+            'courier' => 'Кур\'єр Нової Пошти',
+        ],
+        'fields' => [
+            'type' => 'Спосіб доставки',
+            'city' => 'Населений пункт',
+            'warehouse' => 'Відділення / поштомат',
+            'street' => 'Вулиця',
+            'house' => 'Будинок',
+            'flat' => 'Квартира',
+            'address' => 'Адреса',
+        ],
+    ],
 ];

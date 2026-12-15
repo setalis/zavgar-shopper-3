@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Actions\CreateOrder;
 use App\Actions\GetCountriesByZone;
 use App\Actions\ZoneSessionManager;
+use App\Enums\NovaPoshtaDeliveryType;
+use App\Mail\OrderPlacedMail;
 use App\Models\Product;
 use App\Models\User;
 use App\Storefront\Cart\CartGateway;
+use Database\Seeders\NovaPoshtaCarrierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Shopper\Core\Models\Carrier;
@@ -404,6 +407,231 @@ test('a collected payment still completes when the catalog price has increased',
 
     expect($order->items->first()?->unit_price_amount)->toBe($paidAmount)
         ->and($paidAmount)->toBe(19900);
+});
+
+/**
+ * @return array<string, string>
+ */
+function contactPayload(): array
+{
+    return [
+        'first_name' => 'Olena',
+        'last_name' => 'Koval',
+        'phone_number' => '0955807707',
+    ];
+}
+
+function novaPoshtaOption(NovaPoshtaDeliveryType $type): CarrierOption
+{
+    return CarrierOption::query()
+        ->where('metadata->nova_poshta_type', $type->value)
+        ->firstOrFail();
+}
+
+test('the contact step requires a phone number but no address', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->from(route('shop.checkout.index'))
+        ->post(route('shop.checkout.shipping-address'), [...contactPayload(), 'phone_number' => ''])
+        ->assertSessionHasErrors('phone_number');
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload())
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('shop.checkout.index'));
+});
+
+test('a regular delivery option requires a street address and city', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->from(route('shop.checkout.index'))
+        ->post(route('shop.checkout.shipping-option'), [
+            'service_code' => $catalog['shippingOption']->public_id,
+        ])
+        ->assertSessionHasErrors(['street_address', 'city'])
+        ->assertSessionMissing('checkout.shipping_option');
+
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => $catalog['shippingOption']->public_id,
+        'street_address' => 'Khreshchatyk 1',
+        'city' => 'Kyiv',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('shop.checkout.index'));
+
+    expect(resolve(CartGateway::class)->current()->load('addresses')->shippingAddress())
+        ->address_1->toBe('Khreshchatyk 1')
+        ->city->toBe('Kyiv')
+        ->phone->toBe('0955807707');
+});
+
+test('editing the contact step asks for the delivery option again', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), shippingAddressPayload());
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => $catalog['shippingOption']->public_id,
+    ])->assertSessionHas('checkout.shipping_option');
+
+    $this->post(route('shop.checkout.shipping-address'), shippingAddressPayload(['first_name' => 'Iryna']))
+        ->assertSessionMissing('checkout.shipping_option');
+});
+
+test('nova poshta options are offered at carrier rates', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+    $this->seed(NovaPoshtaCarrierSeeder::class);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->get(route('shop.checkout.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('deliveryOptions', 4)
+            ->where('deliveryOptions', fn ($options): bool => collect($options)
+                ->where('nova_poshta_type', NovaPoshtaDeliveryType::Postomat->value)
+                ->where('price_hidden', true)
+                ->where('amount', 0)
+                ->isNotEmpty())
+        );
+});
+
+test('a nova poshta branch requires a city and a branch', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+    $this->seed(NovaPoshtaCarrierSeeder::class);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->from(route('shop.checkout.index'))
+        ->post(route('shop.checkout.shipping-option'), [
+            'service_code' => novaPoshtaOption(NovaPoshtaDeliveryType::Warehouse)->public_id,
+            'np' => ['city_name' => 'м. Київ'],
+        ])
+        ->assertSessionHasErrors([
+            'np.warehouse_name' => __('validation.required', ['attribute' => __('backend.nova_poshta.fields.warehouse')]),
+        ])
+        ->assertSessionMissing('checkout.shipping_option');
+});
+
+test('customers can order to a nova poshta branch', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+    $this->seed(NovaPoshtaCarrierSeeder::class);
+    $option = novaPoshtaOption(NovaPoshtaDeliveryType::Warehouse);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => $option->public_id,
+        'np' => [
+            'city_name' => 'м. Київ',
+            'warehouse_name' => 'Відділення №1: вул. Пирогівський шлях, 135',
+        ],
+    ])->assertSessionHasNoErrors()->assertRedirect(route('shop.checkout.index'));
+
+    $this->post(route('shop.checkout.prepare-payment'), ['payment_method_id' => $catalog['paymentMethod']->id]);
+    $this->post(route('shop.checkout.place-order'), ['payment_method_id' => $catalog['paymentMethod']->id])
+        ->assertSessionHasNoErrors();
+
+    $order = Order::query()->where('customer_id', $user->id)->firstOrFail();
+
+    expect($order->shipping_option_id)->toBe($option->id)
+        ->and((int) $order->shipping_amount)->toBe(0)
+        ->and($order->shippingAddress->street_address)->toBe('Відділення №1: вул. Пирогівський шлях, 135')
+        ->and($order->shippingAddress->city)->toBe('м. Київ')
+        ->and(json_decode((string) $order->getRawOriginal('metadata'), true)['nova_poshta'])->toBe([
+            'type' => NovaPoshtaDeliveryType::Warehouse->value,
+            'city_name' => 'м. Київ',
+            'warehouse_name' => 'Відділення №1: вул. Пирогівський шлях, 135',
+        ]);
+
+    (new OrderPlacedMail($order))
+        ->assertSeeInText(__('backend.nova_poshta.carrier_tariff'))
+        ->assertSeeInText(NovaPoshtaDeliveryType::Warehouse->getLabel());
+});
+
+test('nova poshta courier delivery builds the address from street, house and flat', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+    $this->seed(NovaPoshtaCarrierSeeder::class);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->from(route('shop.checkout.index'))
+        ->post(route('shop.checkout.shipping-option'), [
+            'service_code' => novaPoshtaOption(NovaPoshtaDeliveryType::Courier)->public_id,
+            'np' => ['city_name' => 'м. Київ', 'street_name' => 'вул. Хрещатик'],
+        ])
+        ->assertSessionHasErrors('np.house');
+
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => novaPoshtaOption(NovaPoshtaDeliveryType::Courier)->public_id,
+        'np' => [
+            'city_name' => 'м. Київ',
+            'street_name' => 'вул. Хрещатик',
+            'house' => '22',
+            'flat' => '7',
+        ],
+    ])->assertSessionHasNoErrors();
+
+    expect(resolve(CartGateway::class)->current()->load('addresses')->shippingAddress())
+        ->address_1->toBe('вул. Хрещатик, '.__('backend.nova_poshta.house', ['house' => '22']))
+        ->address_2->toBe(__('backend.nova_poshta.flat', ['flat' => '7']))
+        ->city->toBe('м. Київ');
+});
+
+test('switching from nova poshta to a regular option drops the nova poshta details', function (): void {
+    $user = User::factory()->create();
+    $catalog = createCheckoutCatalog($this->currency);
+    $this->seed(NovaPoshtaCarrierSeeder::class);
+
+    $this->actingAs($user);
+    addProductToCart($catalog);
+
+    $this->post(route('shop.checkout.shipping-address'), contactPayload());
+
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => novaPoshtaOption(NovaPoshtaDeliveryType::Postomat)->public_id,
+        'np' => [
+            'city_name' => 'м. Київ',
+            'warehouse_name' => 'Поштомат №5001',
+        ],
+    ])->assertSessionHas('checkout.nova_poshta');
+
+    $this->post(route('shop.checkout.shipping-option'), [
+        'service_code' => $catalog['shippingOption']->public_id,
+        'street_address' => 'Khreshchatyk 1',
+        'city' => 'Kyiv',
+    ])->assertSessionMissing('checkout.nova_poshta');
+
+    $this->post(route('shop.checkout.prepare-payment'), ['payment_method_id' => $catalog['paymentMethod']->id]);
+    $this->post(route('shop.checkout.place-order'), ['payment_method_id' => $catalog['paymentMethod']->id]);
+
+    expect(Order::query()->where('customer_id', $user->id)->firstOrFail()->getRawOriginal('metadata'))->toBeNull();
 });
 
 test('checkout total includes the selected delivery amount once', function (): void {

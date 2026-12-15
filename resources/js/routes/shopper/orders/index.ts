@@ -330,11 +330,90 @@ detail.head = (args: { order: string | number } | [order: string | number ] | st
         })
     
     detail.form = detailForm
+/**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: create.url(options),
+    method: 'get',
+})
+
+create.definition = {
+    methods: ["get","head"],
+    url: '/cpanel/orders/create',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+create.url = (options?: RouteQueryOptions) => {
+    return create.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: create.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: create.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+    const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: create.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+        createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Livewire\Shopper\Pages\Orders\Create::__invoke
+ * @see app/Livewire/Shopper/Pages/Orders/Create.php:7
+ * @route '/cpanel/orders/create'
+ */
+        createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    create.form = createForm
 const orders = {
     index: Object.assign(index, index),
 shipments: Object.assign(shipments, shipments),
 abandonedCarts: Object.assign(abandonedCarts, abandonedCarts),
 detail: Object.assign(detail, detail),
+create: Object.assign(create, create),
 }
 
 export default orders

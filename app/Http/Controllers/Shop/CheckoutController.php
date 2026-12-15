@@ -7,11 +7,13 @@ namespace App\Http\Controllers\Shop;
 use App\Actions\Checkout\BuildShippingPackages;
 use App\Actions\Checkout\FetchDeliveryRates;
 use App\Actions\Checkout\FetchPaymentMethods;
+use App\Actions\Checkout\SaveNovaPoshtaDelivery;
 use App\Actions\CreateOrder;
 use App\Actions\LocalizeCatalog;
 use App\Actions\ZoneSessionManager;
 use App\CheckoutSession;
 use App\Concerns\PasswordValidationRules;
+use App\Enums\NovaPoshtaDeliveryType;
 use App\Http\Controllers\Controller;
 use App\Storefront\Cart\CartGateway;
 use App\Storefront\Checkout\ResolveCheckoutCustomer;
@@ -108,6 +110,7 @@ final class CheckoutController extends Controller
             'shippingAddress' => $shippingAddress,
             'deliveryOptions' => $deliveryOptions,
             'selectedDeliveryOption' => $shippingOption['id'] ?? null,
+            'novaPoshta' => data_get($checkout, 'nova_poshta'),
             'paymentOptions' => $paymentOptions,
             'selectedPaymentMethod' => $payment['id'] ?? null,
             'step' => $step,
@@ -124,11 +127,8 @@ final class CheckoutController extends Controller
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'street_address' => ['required', 'string', 'max:255'],
-            'street_address_plus' => ['nullable', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:255'],
-            'state' => ['nullable', 'string', 'max:255'],
-            'phone_number' => ['nullable', 'string', 'max:20'],
+            'phone_number' => ['required', 'string', 'max:20'],
+            ...$this->addressRules(required: false),
             ...$this->guestRules(),
         ]);
 
@@ -152,34 +152,15 @@ final class CheckoutController extends Controller
             'city', 'state', 'phone_number',
         ]);
 
-        $zone = ZoneSessionManager::getSession();
-        $data['country_id'] = $zone?->countryId;
+        $data['country_id'] = ZoneSessionManager::getSession()?->countryId;
 
         session()->put(CheckoutSession::SHIPPING_ADDRESS, $data);
-
-        if ($cart = $this->cart->current()) {
-            $error = $this->mutateCheckoutCart(fn () => $this->cart->addAddress($cart, AddressType::Shipping, [
-                'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
-                'address_1' => $data['street_address'],
-                'address_2' => $data['street_address_plus'] ?? null,
-                'postal_code' => '',
-                'city' => $data['city'],
-                'phone' => $data['phone_number'] ?? null,
-                'country_id' => $zone?->countryId,
-            ]));
-
-            if ($error) {
-                return $error;
-            }
-
-            $this->forgetReleasedPaymentClientSession($cart);
-        }
+        session()->forget(CheckoutSession::SHIPPING_OPTION);
 
         return redirect()->route('shop.checkout.index');
     }
 
-    public function saveShippingOption(Request $request): RedirectResponse
+    public function saveShippingOption(Request $request, SaveNovaPoshtaDelivery $saveNovaPoshtaDelivery): RedirectResponse
     {
         $data = $request->validate([
             'service_code' => ['required'],
@@ -201,6 +182,19 @@ final class CheckoutController extends Controller
             return back()->withErrors(['service_code' => __('backend.checkout.option_unavailable')]);
         }
 
+        $novaPoshtaType = NovaPoshtaDeliveryType::tryFrom((string) $selected['nova_poshta_type']);
+
+        if ($novaPoshtaType) {
+            $address = $saveNovaPoshtaDelivery->handle($request->all(), $novaPoshtaType);
+        } else {
+            $request->mergeIfMissing(Arr::only($shippingAddress, array_keys($this->addressRules())));
+            $address = $request->validate($this->addressRules());
+            $saveNovaPoshtaDelivery->forget();
+        }
+
+        $shippingAddress = [...$shippingAddress, ...$address];
+
+        session()->put(CheckoutSession::SHIPPING_ADDRESS, $shippingAddress);
         session()->forget(CheckoutSession::SHIPPING_OPTION);
         session()->push(CheckoutSession::SHIPPING_OPTION, [
             'id' => $selected['service_code'],
@@ -210,15 +204,30 @@ final class CheckoutController extends Controller
             'carrier_code' => $selected['carrier_code'],
             'currency' => $selected['currency'],
             'estimated_days' => $selected['estimated_days'],
+            'nova_poshta_type' => $novaPoshtaType?->value,
         ]);
 
         if ($cart = $this->cart->current()) {
-            $error = $this->mutateCheckoutCart(fn () => $this->cart->setShippingMethod(
-                $cart,
-                $selected['carrier_code'].':'.$selected['service_code'],
-                (int) $selected['amount'],
-                $selected['service_name'],
-            ));
+            $error = $this->mutateCheckoutCart(function () use ($cart, $shippingAddress, $selected): void {
+                $this->cart->addAddress($cart, AddressType::Shipping, [
+                    'first_name' => $shippingAddress['first_name'],
+                    'last_name' => $shippingAddress['last_name'],
+                    'address_1' => $shippingAddress['street_address'],
+                    'address_2' => $shippingAddress['street_address_plus'] ?? null,
+                    'postal_code' => '',
+                    'city' => $shippingAddress['city'],
+                    'state' => $shippingAddress['state'] ?? null,
+                    'phone' => $shippingAddress['phone_number'] ?? null,
+                    'country_id' => $shippingAddress['country_id'] ?? null,
+                ]);
+
+                $this->cart->setShippingMethod(
+                    $cart,
+                    $selected['carrier_code'].':'.$selected['service_code'],
+                    (int) $selected['amount'],
+                    $selected['service_name'],
+                );
+            });
 
             if ($error) {
                 return $error;
@@ -471,6 +480,19 @@ final class CheckoutController extends Controller
         if ($cart->payment_session === null) {
             session()->forget(['stripe_payment', 'stripe_intent_id']);
         }
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function addressRules(bool $required = true): array
+    {
+        return [
+            'street_address' => [$required ? 'required' : 'nullable', 'string', 'max:255'],
+            'street_address_plus' => ['nullable', 'string', 'max:255'],
+            'city' => [$required ? 'required' : 'nullable', 'string', 'max:255'],
+            'state' => ['nullable', 'string', 'max:255'],
+        ];
     }
 
     /**

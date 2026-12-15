@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Checkout;
 
+use App\Enums\NovaPoshtaDeliveryType;
 use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Country;
@@ -112,6 +113,7 @@ final class FetchDeliveryRates
             $option = $carrierOptions->first(
                 fn (CarrierOption $carrierOption): bool => (string) ($carrierOption->public_id ?? $carrierOption->id) === $serviceCode,
             );
+            $novaPoshtaType = NovaPoshtaDeliveryType::tryFrom((string) data_get($option?->metadata, 'nova_poshta_type'));
 
             return [
                 'service_code' => $rate->serviceCode,
@@ -123,6 +125,8 @@ final class FetchDeliveryRates
                 'description' => $option?->description,
                 'carrier_name' => $carrier?->name ?? $rate->carrierCode,
                 'carrier_logo' => $carrier ? $service->getLogoUrl($carrier) : null,
+                'nova_poshta_type' => $novaPoshtaType?->value,
+                'price_hidden' => $novaPoshtaType !== null,
             ];
         })->values()->all();
     }

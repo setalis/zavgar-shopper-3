@@ -14,6 +14,9 @@
 @if ($order->shipping_amount)
 **{{ __('backend.order.mail.shipping') }}:** {{ shopper_money_format((int) $order->shipping_amount, $order->currency_code) }}
 
+@elseif ($novaPoshta)
+**{{ __('backend.order.mail.shipping') }}:** {{ __('backend.nova_poshta.carrier_tariff') }}
+
 @endif
 **{{ __('backend.order.mail.grand_total') }}:** {{ shopper_money_format((int) $order->price_amount, $order->currency_code) }}
 
@@ -22,6 +25,11 @@
 {{ $shippingAddress->first_name }} {{ $shippingAddress->last_name }},
 {{ $shippingAddress->street_address }} {{ $shippingAddress->street_address_plus }},
 {{ $shippingAddress->postal_code }} {{ $shippingAddress->city }}, {{ $shippingAddress->country_name }}
+@endif
+
+@if ($novaPoshta)
+**{{ $novaPoshta->type->getLabel() }}:**
+{{ $novaPoshta->city() }}, {{ $novaPoshta->destination() }}
 @endif
 
 {{ config('app.name') }}

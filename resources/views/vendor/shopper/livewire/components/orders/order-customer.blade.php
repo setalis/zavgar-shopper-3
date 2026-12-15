@@ -106,7 +106,34 @@
                 @endif
             </p>
         </div>
+    @endif
 
+    @php($novaPoshta = \App\Storefront\Checkout\NovaPoshtaDelivery::fromOrder($order))
+
+    @if ($novaPoshta)
+        <div class="space-y-3 py-4">
+            <h3 class="text-sh-fg text-xs leading-4 font-medium tracking-wider uppercase">
+                {{ __('backend.nova_poshta.carrier') }}
+            </h3>
+            <dl class="text-sh-fg-muted space-y-1 text-sm">
+                <div>
+                    <dt class="sr-only">{{ __('backend.nova_poshta.fields.type') }}</dt>
+                    <dd class="text-sh-fg font-medium">{{ $novaPoshta->type->getLabel() }}</dd>
+                </div>
+                <div>
+                    <dt class="sr-only">{{ __('backend.nova_poshta.fields.city') }}</dt>
+                    <dd>{{ $novaPoshta->city() }}</dd>
+                </div>
+                <div>
+                    <dt class="sr-only">{{ __('backend.nova_poshta.fields.address') }}</dt>
+                    <dd>{{ $novaPoshta->destination() }}</dd>
+                </div>
+            </dl>
+            <p class="text-sh-fg-muted text-xs">{{ __('backend.nova_poshta.carrier_tariff') }}</p>
+        </div>
+    @endif
+
+    @if ($shippingAddress)
         @if ($billingAddress)
             <div class="space-y-3 py-4">
                 <h3 class="text-sh-fg text-xs leading-4 font-medium tracking-wider uppercase">

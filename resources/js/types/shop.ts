@@ -107,10 +107,7 @@ export type Collection = BaseCollection &
         products_count?: number;
     };
 
-export type ProductVariant = Omit<
-    BaseProductVariant,
-    'id' | 'product_id'
-> &
+export type ProductVariant = Omit<BaseProductVariant, 'id' | 'product_id'> &
     WithStorefrontMedia & {
         id: number;
         product_id: number;
@@ -241,6 +238,18 @@ export type DeliveryOption = {
     currency: string;
     amount: number;
     estimated_days: string | number | null;
+    nova_poshta_type: NovaPoshtaDeliveryType | null;
+    price_hidden: boolean;
+};
+
+export type NovaPoshtaDeliveryType = 'warehouse' | 'postomat' | 'courier';
+
+export type NovaPoshtaSelection = {
+    city_name: string;
+    warehouse_name: string;
+    street_name: string;
+    house: string;
+    flat: string;
 };
 
 export type ZoneSession = {

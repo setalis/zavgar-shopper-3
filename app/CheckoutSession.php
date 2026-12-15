@@ -19,4 +19,6 @@ final class CheckoutSession
     public const string SHIPPING_OPTION = 'checkout.shipping_option';
 
     public const string PAYMENT = 'checkout.payment';
+
+    public const string NOVA_POSHTA = 'checkout.nova_poshta';
 }

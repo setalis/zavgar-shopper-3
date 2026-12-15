@@ -4,6 +4,7 @@ import { Check, ChevronRight, Lock, ShoppingBag } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import PasswordInput from '@/components/password-input.vue';
 import Container from '@/components/shop/container.vue';
+import NovaPoshtaPicker from '@/components/shop/nova-poshta-picker.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import StripePaymentForm from '@/components/shop/stripe-payment-form.vue';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
-import { useShop } from '@/composables/useShop';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
+import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
 import { formatMoney } from '@/lib/format';
 import { home, login } from '@/routes';
 import * as shop from '@/routes/shop';
 import * as checkout from '@/routes/shop/checkout';
-import type { Address, Cart, CartContext, DeliveryOption } from '@/types/shop';
+import type {
+    Address,
+    Cart,
+    CartContext,
+    DeliveryOption,
+    NovaPoshtaDeliveryType,
+    NovaPoshtaSelection,
+} from '@/types/shop';
 
 type ShippingAddressForm = {
     email?: string;
@@ -36,6 +44,15 @@ type ShippingAddressForm = {
     phone_number: string;
 };
 
+type ShippingOptionForm = {
+    service_code: string;
+    street_address: string;
+    street_address_plus: string;
+    city: string;
+    state: string;
+    np: NovaPoshtaSelection;
+};
+
 const props = defineProps<{
     cart: Cart;
     cartContext: CartContext;
@@ -46,6 +63,9 @@ const props = defineProps<{
     shippingAddress: ShippingAddressForm | null;
     deliveryOptions: DeliveryOption[];
     selectedDeliveryOption: string | number | null;
+    novaPoshta:
+        | (Partial<NovaPoshtaSelection> & { type: NovaPoshtaDeliveryType })
+        | null;
     paymentOptions: Array<{
         id: number;
         title: string;
@@ -96,9 +116,33 @@ const addressForm = useForm<ShippingAddressForm>({
     phone_number: props.shippingAddress?.phone_number ?? '',
 });
 
-const shippingForm = useForm<{ service_code: string }>({
+const savedStreetAddress = props.novaPoshta ? null : props.shippingAddress;
+
+const shippingForm = useForm<ShippingOptionForm>({
     service_code: String(props.selectedDeliveryOption ?? ''),
+    street_address: savedStreetAddress?.street_address ?? '',
+    street_address_plus: savedStreetAddress?.street_address_plus ?? '',
+    city: savedStreetAddress?.city ?? '',
+    state: savedStreetAddress?.state ?? '',
+    np: {
+        city_name: props.novaPoshta?.city_name ?? '',
+        warehouse_name: props.novaPoshta?.warehouse_name ?? '',
+        street_name: props.novaPoshta?.street_name ?? '',
+        house: props.novaPoshta?.house ?? '',
+        flat: props.novaPoshta?.flat ?? '',
+    },
 });
+
+const chosenDelivery = computed<DeliveryOption | null>(
+    () =>
+        props.deliveryOptions.find(
+            (o) => String(o.service_code) === shippingForm.service_code,
+        ) ?? null,
+);
+
+const shippingErrors = computed(
+    () => shippingForm.errors as Partial<Record<string, string>>,
+);
 
 const paymentForm = useForm<{ payment_method_id: number | null }>({
     payment_method_id: props.selectedPaymentMethod ?? null,
@@ -232,7 +276,8 @@ function submitAddress(): void {
         .post(localized(checkout.shippingAddress.url()), {
             preserveScroll: true,
             preserveState: true,
-            onFinish: () => addressForm.reset('password', 'password_confirmation'),
+            onFinish: () =>
+                addressForm.reset('password', 'password_confirmation'),
         });
 }
 
@@ -243,11 +288,37 @@ function continueAsGuest(): void {
 }
 
 function submitShipping(): void {
-    shippingForm.post(localized(checkout.shippingOption.url()), { preserveScroll: true });
+    shippingForm
+        .transform((data) =>
+            chosenDelivery.value?.nova_poshta_type
+                ? { service_code: data.service_code, np: data.np }
+                : {
+                      service_code: data.service_code,
+                      street_address: data.street_address,
+                      street_address_plus: data.street_address_plus,
+                      city: data.city,
+                      state: data.state,
+                  },
+        )
+        .post(localized(checkout.shippingOption.url()), {
+            preserveScroll: true,
+        });
+}
+
+function deliveryPrice(option: DeliveryOption): string {
+    if (option.price_hidden) {
+        return t('shop.checkout.np.carrier_tariff');
+    }
+
+    return option.amount > 0
+        ? formatMoney(option.amount, option.currency)
+        : t('shop.checkout.free');
 }
 
 function placeOrder(): void {
-    paymentForm.post(localized(checkout.placeOrder.url()), { preserveScroll: true });
+    paymentForm.post(localized(checkout.placeOrder.url()), {
+        preserveScroll: true,
+    });
 }
 
 function lineImage(line: Cart['lines'][number]): string | null {
@@ -432,7 +503,9 @@ function lineName(line: Cart['lines'][number]): string {
                                         :disabled="addressForm.processing"
                                         @click="continueAsGuest"
                                     >
-                                        {{ t('shop.checkout.continue_as_guest') }}
+                                        {{
+                                            t('shop.checkout.continue_as_guest')
+                                        }}
                                     </Button>
                                 </div>
                             </div>
@@ -445,7 +518,9 @@ function lineName(line: Cart['lines'][number]): string {
                                     id="create_account"
                                     v-model="addressForm.create_account"
                                 />
-                                <span>{{ t('shop.checkout.create_account') }}</span>
+                                <span>{{
+                                    t('shop.checkout.create_account')
+                                }}</span>
                             </Label>
 
                             <div
@@ -490,7 +565,7 @@ function lineName(line: Cart['lines'][number]): string {
                         </template>
 
                         <h2 class="text-lg">
-                            {{ t('shop.checkout.shipping_address') }}
+                            {{ t('shop.checkout.recipient') }}
                         </h2>
 
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -526,55 +601,22 @@ function lineName(line: Cart['lines'][number]): string {
                             </div>
                         </div>
 
-                        <div class="grid gap-2">
-                            <Label for="street_address">
-                                {{ t('shop.checkout.address') }}
-                            </Label>
-                            <Input
-                                id="street_address"
-                                v-model="addressForm.street_address"
-                            />
-                            <p
-                                v-if="addressForm.errors.street_address"
-                                class="text-xs text-destructive"
-                            >
-                                {{ addressForm.errors.street_address }}
-                            </p>
-                        </div>
-
-                        <div class="grid gap-2">
-                            <Label for="street_address_plus">
-                                {{ t('shop.checkout.address_line_2') }}
-                            </Label>
-                            <Input
-                                id="street_address_plus"
-                                v-model="addressForm.street_address_plus"
-                            />
-                        </div>
-
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="grid gap-2">
-                                <Label for="city">
-                                    {{ t('shop.checkout.city') }}
+                                <Label for="phone_number">
+                                    {{ t('shop.checkout.phone') }}
                                 </Label>
-                                <Input id="city" v-model="addressForm.city" />
+                                <Input
+                                    id="phone_number"
+                                    v-model="addressForm.phone_number"
+                                    type="tel"
+                                    autocomplete="tel"
+                                />
                                 <p
-                                    v-if="addressForm.errors.city"
+                                    v-if="addressForm.errors.phone_number"
                                     class="text-xs text-destructive"
                                 >
-                                    {{ addressForm.errors.city }}
-                                </p>
-                            </div>
-                            <div class="grid gap-2">
-                                <Label for="state">
-                                    {{ t('shop.checkout.state') }}
-                                </Label>
-                                <Input id="state" v-model="addressForm.state" />
-                                <p
-                                    v-if="addressForm.errors.state"
-                                    class="text-xs text-destructive"
-                                >
-                                    {{ addressForm.errors.state }}
+                                    {{ addressForm.errors.phone_number }}
                                 </p>
                             </div>
                             <div class="grid gap-2">
@@ -587,17 +629,6 @@ function lineName(line: Cart['lines'][number]): string {
                                     readonly
                                 />
                             </div>
-                        </div>
-
-                        <div class="grid gap-2">
-                            <Label for="phone_number">
-                                {{ t('shop.checkout.phone') }}
-                            </Label>
-                            <Input
-                                id="phone_number"
-                                v-model="addressForm.phone_number"
-                                type="tel"
-                            />
                         </div>
 
                         <Button
@@ -700,17 +731,96 @@ function lineName(line: Cart['lines'][number]): string {
                                     </div>
                                 </div>
                                 <span
-                                    class="font-heading text-sm font-bold text-ink"
+                                    :class="[
+                                        'shrink-0 text-right font-heading text-sm',
+                                        option.price_hidden
+                                            ? 'font-semibold text-ink-mute'
+                                            : 'font-bold text-ink',
+                                    ]"
                                 >
-                                    {{
-                                        formatMoney(
-                                            option.amount,
-                                            option.currency,
-                                        )
-                                    }}
+                                    {{ deliveryPrice(option) }}
                                 </span>
                             </label>
                         </RadioGroup>
+
+                        <div
+                            v-if="chosenDelivery?.nova_poshta_type"
+                            class="rounded-lg border border-rule bg-paper p-5"
+                        >
+                            <NovaPoshtaPicker
+                                v-model="shippingForm.np"
+                                :type="chosenDelivery.nova_poshta_type"
+                                :errors="shippingErrors"
+                            />
+                        </div>
+
+                        <div
+                            v-else-if="chosenDelivery"
+                            class="space-y-4 rounded-lg border border-rule bg-paper p-5"
+                        >
+                            <h3
+                                class="font-heading text-sm font-semibold text-ink"
+                            >
+                                {{ t('shop.checkout.shipping_address') }}
+                            </h3>
+
+                            <div class="grid gap-2">
+                                <Label for="street_address">
+                                    {{ t('shop.checkout.address') }}
+                                </Label>
+                                <Input
+                                    id="street_address"
+                                    v-model="shippingForm.street_address"
+                                    autocomplete="address-line1"
+                                />
+                                <p
+                                    v-if="shippingForm.errors.street_address"
+                                    class="text-xs text-destructive"
+                                >
+                                    {{ shippingForm.errors.street_address }}
+                                </p>
+                            </div>
+
+                            <div class="grid gap-2">
+                                <Label for="street_address_plus">
+                                    {{ t('shop.checkout.address_line_2') }}
+                                </Label>
+                                <Input
+                                    id="street_address_plus"
+                                    v-model="shippingForm.street_address_plus"
+                                    autocomplete="address-line2"
+                                />
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div class="grid gap-2">
+                                    <Label for="city">
+                                        {{ t('shop.checkout.city') }}
+                                    </Label>
+                                    <Input
+                                        id="city"
+                                        v-model="shippingForm.city"
+                                        autocomplete="address-level2"
+                                    />
+                                    <p
+                                        v-if="shippingForm.errors.city"
+                                        class="text-xs text-destructive"
+                                    >
+                                        {{ shippingForm.errors.city }}
+                                    </p>
+                                </div>
+                                <div class="grid gap-2">
+                                    <Label for="state">
+                                        {{ t('shop.checkout.state') }}
+                                    </Label>
+                                    <Input
+                                        id="state"
+                                        v-model="shippingForm.state"
+                                        autocomplete="address-level1"
+                                    />
+                                </div>
+                            </div>
+                        </div>
 
                         <Button
                             type="submit"
@@ -953,14 +1063,7 @@ function lineName(line: Cart['lines'][number]): string {
                             <dt>{{ t('shop.checkout.delivery') }}</dt>
                             <dd class="font-heading font-semibold text-ink">
                                 <template v-if="selectedDelivery">
-                                    {{
-                                        selectedDelivery.amount > 0
-                                            ? formatMoney(
-                                                  selectedDelivery.amount,
-                                                  selectedDelivery.currency,
-                                              )
-                                            : t('shop.checkout.free')
-                                    }}
+                                    {{ deliveryPrice(selectedDelivery) }}
                                 </template>
                                 <template v-else>
                                     {{ t('shop.checkout.delivery_calculated') }}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Storefront\Checkout\NovaPoshtaDelivery;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -32,6 +33,7 @@ final class OrderPlacedMail extends Mailable implements ShouldQueue
             with: [
                 'items' => $this->order->items()->get(),
                 'shippingAddress' => $this->order->shippingAddress,
+                'novaPoshta' => NovaPoshtaDelivery::fromOrder($this->order),
             ],
         );
     }

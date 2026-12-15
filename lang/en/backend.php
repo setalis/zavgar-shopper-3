@@ -508,4 +508,26 @@ return [
             'duplicate' => 'This component is already in the bundle.',
         ],
     ],
+    'nova_poshta' => [
+        'carrier' => 'Nova Poshta',
+        'carrier_tariff' => 'At carrier rates',
+        'warehouse_number' => 'Branch #:number',
+        'postomat_number' => 'Parcel locker #:number',
+        'house' => 'bldg. :house',
+        'flat' => 'apt. :flat',
+        'types' => [
+            'warehouse' => 'Nova Poshta branch',
+            'postomat' => 'Nova Poshta parcel locker',
+            'courier' => 'Nova Poshta courier',
+        ],
+        'fields' => [
+            'type' => 'Delivery method',
+            'city' => 'City',
+            'warehouse' => 'Branch / parcel locker',
+            'street' => 'Street',
+            'house' => 'Building',
+            'flat' => 'Apartment',
+            'address' => 'Address',
+        ],
+    ],
 ];
