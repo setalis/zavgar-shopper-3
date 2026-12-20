@@ -28,7 +28,7 @@ beforeEach(function (): void {
 test('admins can open the bundle tab of a standard product', function (): void {
     foreach (['email' => 'shop@example.com', 'street_address' => 'Khreshchatyk 1'] as $key => $value) {
         Setting::query()->create(['key' => $key, 'display_name' => $key, 'value' => $value, 'locked' => true]);
-        Cache::forget("shopper-setting.{$key}");
+        Cache::forget(Setting::cacheKey($key));
     }
 
     $product = Product::factory()->standard()->create();

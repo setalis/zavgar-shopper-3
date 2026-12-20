@@ -223,6 +223,7 @@ return [
             'brand' => 'Бренд',
             'category' => 'Категорія',
             'tags' => 'Теги',
+            'channels' => 'Канали продажів',
             'published' => 'Опубліковано',
             'sku' => 'SKU',
             'barcode' => 'Штрихкод',

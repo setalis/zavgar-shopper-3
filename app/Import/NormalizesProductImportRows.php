@@ -62,6 +62,8 @@ final class NormalizesProductImportRows
                 $row->variants,
             ),
             images: $row->images,
+            fields: $row->fields,
+            channels: $row->channels,
         );
     }
 

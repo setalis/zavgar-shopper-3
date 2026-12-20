@@ -52,6 +52,8 @@ final readonly class ProductImportRow
             optionNames: $row->optionNames,
             variants: $row->variants,
             images: $row->images,
+            fields: $row->fields,
+            channels: $row->channels,
         ));
     }
 }

@@ -60,7 +60,7 @@ beforeEach(function (): void {
 test('only attributes marked for variants are offered when adding a variant', function (): void {
     $currency = Currency::query()->create(['name' => 'Hryvnia', 'code' => 'UAH', 'symbol' => '₴', 'format' => '1,234.56 ₴']);
     Setting::query()->create(['key' => 'currencies', 'display_name' => 'Currencies', 'value' => [$currency->id], 'locked' => true]);
-    Cache::forget('shopper-setting.currencies');
+    Cache::forget(Setting::cacheKey('currencies'));
 
     $component = Livewire::actingAs($this->admin)
         ->test(AddVariant::class, ['product' => $this->product])

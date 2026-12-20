@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     Storage::fake(config('shopper.media.storage.disk_name'));
-    Cache::forget('shopper-setting.logo');
+    Cache::forget(Setting::cacheKey('logo'));
 });
 
 test('home page shares null logo when shop logo setting is empty', function (): void {
@@ -34,7 +34,7 @@ test('home page shares shop logo url from admin settings', function (): void {
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.logo');
+    Cache::forget(Setting::cacheKey('logo'));
 
     $expected = shopper_asset($path);
 
@@ -57,7 +57,7 @@ test('storefront logo url helper resolves filament array value', function (): vo
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.logo');
+    Cache::forget(Setting::cacheKey('logo'));
 
     expect(storefront_logo_url())->toBe(shopper_asset($path));
 });
@@ -77,7 +77,7 @@ test('storefront logo url helper uses the last path in a filament map', function
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.logo');
+    Cache::forget(Setting::cacheKey('logo'));
 
     expect(storefront_logo_url())->toBe(shopper_asset($path));
 });

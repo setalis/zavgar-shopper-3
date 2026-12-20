@@ -121,9 +121,9 @@ final class BuildsProductExportRows
 
         return [
             'sku' => (string) $model->sku,
-            'price' => $this->money($price?->amount),
-            'compare_at_price' => $this->money($price?->compare_amount),
-            'cost_per_item' => $this->money($price?->cost_amount),
+            'price' => $this->money($price?->amount, $price?->currency?->code),
+            'compare_at_price' => $this->money($price?->compare_amount, $price?->currency?->code),
+            'cost_per_item' => $this->money($price?->cost_amount, $price?->currency?->code),
             'currency' => (string) $price?->currency?->code,
             'quantity' => (string) (int) $model->stockLevels->where('inventory_id', $this->inventoryId)->sum('quantity'),
             'weight_value' => $this->number($model->weight_value),
@@ -186,17 +186,29 @@ final class BuildsProductExportRows
         return $value ? '1' : '0';
     }
 
-    private function money(?int $amount): string
+    private function money(?int $amount, ?string $currency): string
     {
-        return $amount === null ? '' : $this->number($amount / 100);
+        if ($amount === null) {
+            return '';
+        }
+
+        $decimals = currency_decimals($currency !== null && $currency !== '' ? $currency : shopper_currency());
+
+        return $this->number($amount / (10 ** $decimals), $decimals);
     }
 
-    private function number(mixed $value): string
+    private function number(mixed $value, int $decimals = 2): string
     {
         if ($value === null || $value === '') {
             return '';
         }
 
-        return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+        $formatted = number_format((float) $value, $decimals, '.', '');
+
+        if ($decimals === 0) {
+            return $formatted;
+        }
+
+        return rtrim(rtrim($formatted, '0'), '.');
     }
 }

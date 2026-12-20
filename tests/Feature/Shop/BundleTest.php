@@ -33,8 +33,8 @@ beforeEach(function (): void {
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.default_currency_id');
-    Cache::forget('shopper-setting.default_currency');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
+    Cache::forget(Setting::cacheKey('default_currency'));
 
     $this->inventory = Inventory::factory()->create([
         'is_default' => true,

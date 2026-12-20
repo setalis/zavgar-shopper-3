@@ -101,7 +101,7 @@ final class Index extends Component implements HasActions, HasSchemas, HasTable
                     ->icon(Untitledui::Plus)
                     ->iconButton()
                     ->color('success')
-                    ->visible(fn (PendingAttribute $record): bool => $canCreate && $record->status !== PendingAttributeStatus::Processing)
+                    ->visible(fn (?PendingAttribute $record): bool => $record === null || ($canCreate && $record->status !== PendingAttributeStatus::Processing))
                     ->authorize('attributes.create')
                     ->action(fn (PendingAttribute $record) => $this->createAttributes(new Collection([$record]))),
                 Action::make('delete')
@@ -110,7 +110,7 @@ final class Index extends Component implements HasActions, HasSchemas, HasTable
                     ->iconButton()
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn (PendingAttribute $record): bool => $canCreate && $record->status !== PendingAttributeStatus::Processing)
+                    ->visible(fn (?PendingAttribute $record): bool => $record === null || ($canCreate && $record->status !== PendingAttributeStatus::Processing))
                     ->authorize('attributes.create')
                     ->action(fn (PendingAttribute $record) => $this->deleteAttributes(new Collection([$record]))),
             ])

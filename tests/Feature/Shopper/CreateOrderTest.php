@@ -46,8 +46,8 @@ beforeEach(function (): void {
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.default_currency_id');
-    Cache::forget('shopper-setting.default_currency');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
+    Cache::forget(Setting::cacheKey('default_currency'));
 
     $this->seed(AuthTableSeeder::class);
 
@@ -147,7 +147,7 @@ test('the store country is preselected and can be changed', function (): void {
         'value' => $this->country->id,
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.country_id');
+    Cache::forget(Setting::cacheKey('country_id'));
 
     $otherCountry = Country::factory()->create(['name' => 'Poland', 'cca2' => 'PL', 'cca3' => 'POL']);
 

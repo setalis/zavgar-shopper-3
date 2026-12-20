@@ -54,8 +54,8 @@ beforeEach(function (): void {
         'value' => 'Khreshchatyk 1',
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.email');
-    Cache::forget('shopper-setting.street_address');
+    Cache::forget(Setting::cacheKey('email'));
+    Cache::forget(Setting::cacheKey('street_address'));
 });
 
 function writeProductImportXlsx(string $filename, array $rows): string
@@ -84,7 +84,7 @@ function createXlsxProductImport(string $relativePath, int $userId): ProductImpo
         'value' => $currency->id,
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.default_currency_id');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
 
     return ProductImport::query()->create([
         'source' => 'xlsx',
@@ -379,8 +379,8 @@ test('it restores a soft-deleted product found by sku and makes it visible again
         'value' => $currency->id,
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.default_currency_id');
-    Cache::forget('shopper-setting.default_currency');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
+    Cache::forget(Setting::cacheKey('default_currency'));
 
     $product = Product::factory()->standard()->create([
         'name' => 'Old Oil',
@@ -438,8 +438,8 @@ test('it prices products in the store currency when the file uses a disabled cur
         'value' => [$currency->id],
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.default_currency_id');
-    Cache::forget('shopper-setting.currencies');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
+    Cache::forget(Setting::cacheKey('currencies'));
 
     $relativePath = writeProductImportXlsx('eur-price.xlsx', [
         ['handle', 'name', 'sku', 'price', 'currency'],

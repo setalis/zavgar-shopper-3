@@ -90,9 +90,20 @@ final class Index extends AbstractPageComponent implements HasActions, HasSchema
                 TextColumn::make('price')
                     ->label(__('shopper::forms.label.price'))
                     ->state(function (PendingProduct $record): ?string {
-                        $price = $record->importRow()->product->variants[0]->price ?? null;
+                        $variant = $record->importRow()->product->variants[0] ?? null;
+                        $price = $variant?->price;
 
-                        return $price === null ? null : shopper_money_format((int) round($price * 100));
+                        if ($price === null) {
+                            return null;
+                        }
+
+                        $currency = filled($variant->currency) ? $variant->currency : shopper_currency();
+                        $decimals = currency_decimals($currency);
+
+                        return shopper_money_format(
+                            (int) round(round($price, $decimals) * (10 ** $decimals)),
+                            $currency,
+                        );
                     })
                     ->placeholder('вЂ”')
                     ->alignEnd(),
@@ -131,7 +142,7 @@ final class Index extends AbstractPageComponent implements HasActions, HasSchema
                     ->icon(Untitledui::Plus)
                     ->iconButton()
                     ->color('success')
-                    ->visible(fn (PendingProduct $record): bool => $record->status !== PendingProductStatus::Processing)
+                    ->visible(fn (?PendingProduct $record): bool => $record === null || $record->status !== PendingProductStatus::Processing)
                     ->authorize('products.create')
                     ->action(fn (PendingProduct $record) => $this->createProducts(new Collection([$record]))),
                 Action::make('blacklist')
@@ -141,7 +152,7 @@ final class Index extends AbstractPageComponent implements HasActions, HasSchema
                     ->color('warning')
                     ->requiresConfirmation()
                     ->modalDescription(__('backend.pending_products.blacklist_confirmation'))
-                    ->visible(fn (PendingProduct $record): bool => $record->status !== PendingProductStatus::Processing)
+                    ->visible(fn (?PendingProduct $record): bool => $record === null || $record->status !== PendingProductStatus::Processing)
                     ->authorize('products.create')
                     ->action(fn (PendingProduct $record) => $this->blacklist(new Collection([$record]))),
                 Action::make('delete')
@@ -150,7 +161,7 @@ final class Index extends AbstractPageComponent implements HasActions, HasSchema
                     ->iconButton()
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn (PendingProduct $record): bool => $record->status !== PendingProductStatus::Processing)
+                    ->visible(fn (?PendingProduct $record): bool => $record === null || $record->status !== PendingProductStatus::Processing)
                     ->authorize('products.create')
                     ->action(fn (PendingProduct $record) => $this->deleteEntries(new Collection([$record]))),
             ])

@@ -34,8 +34,8 @@ beforeEach(function (): void {
         'locked' => true,
     ]);
 
-    Cache::forget('shopper-setting.default_currency_id');
-    Cache::forget('shopper-setting.default_currency');
+    Cache::forget(Setting::cacheKey('default_currency_id'));
+    Cache::forget(Setting::cacheKey('default_currency'));
 });
 
 test('home page renders storefront home with featured and latest products', function (): void {

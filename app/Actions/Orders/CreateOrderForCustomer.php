@@ -170,7 +170,13 @@ final readonly class CreateOrderForCustomer
             $line = $this->cartManager->add($cart, $purchasable, (int) $item['quantity']);
 
             if (filled($item['unit_price'] ?? null)) {
-                $this->cartManager->setLinePrice($cart, $line->id, (int) round((float) $item['unit_price'] * 100));
+                $decimals = currency_decimals($cart->currency_code);
+
+                $this->cartManager->setLinePrice(
+                    $cart,
+                    $line->id,
+                    (int) round(round((float) $item['unit_price'], $decimals) * (10 ** $decimals)),
+                );
             }
         }
 

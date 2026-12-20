@@ -47,8 +47,8 @@ beforeEach(function (): void {
         'value' => 'Khreshchatyk 1',
         'locked' => true,
     ]);
-    Cache::forget('shopper-setting.email');
-    Cache::forget('shopper-setting.street_address');
+    Cache::forget(Setting::cacheKey('email'));
+    Cache::forget(Setting::cacheKey('street_address'));
 });
 
 function writeAttributeImportXlsx(string $filename, array $rows): string

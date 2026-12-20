@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { currencyDecimals } from '@shopperlabs/shopper-types';
 import { computed, ref, watch } from 'vue';
 import { Slider } from '@/components/ui/slider';
 import { useFormat } from '@/composables/useFormat';
 import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
-import { isNoDivisionCurrency } from '@/lib/format';
 import type { PriceRange } from '@/types/shop';
 
 const props = withDefaults(
@@ -27,9 +27,7 @@ const { t } = useTrans();
 const { currency } = useShop();
 const { money } = useFormat();
 
-const step = computed<number>(() =>
-    isNoDivisionCurrency(currency.value) ? 1 : 100,
-);
+const step = computed<number>(() => 10 ** currencyDecimals(currency.value));
 
 const collapsed = computed<boolean>(
     () => props.bounds.min === props.bounds.max,
