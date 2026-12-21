@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { useResizeObserver } from '@vueuse/core';
+import {
+    useDocumentVisibility,
+    useFocusWithin,
+    useIntersectionObserver,
+    useIntervalFn,
+    usePreferredReducedMotion,
+    useResizeObserver,
+    useTimeoutFn,
+} from '@vueuse/core';
 import {
     ArrowRight,
     Boxes,
@@ -12,6 +20,8 @@ import {
     Headphones,
     LayoutGrid,
     Lightbulb,
+    Pause,
+    Play,
     Radio,
     SprayCan,
     Truck,
@@ -84,6 +94,17 @@ const brandsShown = computed(() => {
 const brandTrack = ref<HTMLDivElement | null>(null);
 const canScrollBrandsBack = ref(false);
 const canScrollBrandsForward = ref(false);
+const brandsInView = ref(false);
+const brandsHovered = ref(false);
+const brandAutoplayEnabled = ref(true);
+const { focused: brandLinkFocused } = useFocusWithin(brandTrack);
+const reducedMotion = usePreferredReducedMotion();
+const documentVisibility = useDocumentVisibility();
+const { isPending: brandInteractionPending, start: deferBrandAutoplay } =
+    useTimeoutFn(() => {}, 6500, { immediate: false });
+const hasScrollableBrands = computed(
+    () => canScrollBrandsBack.value || canScrollBrandsForward.value,
+);
 
 function updateBrandControls() {
     const track = brandTrack.value;
@@ -92,7 +113,7 @@ function updateBrandControls() {
         !!track && track.scrollWidth - track.clientWidth - track.scrollLeft > 1;
 }
 
-function scrollBrands(direction: -1 | 1) {
+function scrollBrands(direction: -1 | 1, singleCard = false) {
     const track = brandTrack.value;
 
     if (
@@ -119,9 +140,62 @@ function scrollBrands(direction: -1 | 1) {
         return;
     }
 
-    const pageSize = Math.max(1, Math.floor(track.clientWidth / step));
+    const pageSize = singleCard
+        ? 1
+        : Math.max(1, Math.floor(track.clientWidth / step));
     track.scrollBy({ left: direction * pageSize * step });
 }
+
+function navigateBrands(direction: -1 | 1) {
+    deferBrandAutoplay();
+    scrollBrands(direction);
+}
+
+function setBrandHover(event: PointerEvent, hovered: boolean) {
+    if (event.pointerType === 'mouse') {
+        brandsHovered.value = hovered;
+    }
+}
+
+useIntersectionObserver(
+    brandTrack,
+    ([entry]) => {
+        brandsInView.value = (entry?.intersectionRatio ?? 0) >= 0.5;
+    },
+    { threshold: 0.5 },
+);
+
+const { pause: stopBrandTimer, resume: startBrandTimer } = useIntervalFn(
+    () => {
+        if (canScrollBrandsForward.value) {
+            scrollBrands(1, true);
+        } else {
+            brandTrack.value?.scrollTo({ left: 0, behavior: 'instant' });
+        }
+    },
+    3000,
+    { immediate: false },
+);
+
+watch(
+    () =>
+        hasScrollableBrands.value &&
+        brandsInView.value &&
+        brandAutoplayEnabled.value &&
+        !brandsHovered.value &&
+        !brandLinkFocused.value &&
+        !brandInteractionPending.value &&
+        documentVisibility.value === 'visible' &&
+        reducedMotion.value !== 'reduce',
+    (canAutoplay) => {
+        if (canAutoplay) {
+            startBrandTimer();
+        } else {
+            stopBrandTimer();
+        }
+    },
+    { immediate: true },
+);
 
 useResizeObserver(brandTrack, updateBrandControls);
 watch(brandsShown, updateBrandControls, { flush: 'post' });
@@ -427,6 +501,8 @@ const guideItems = [
             v-if="brandsShown.length"
             class="zd-block"
             aria-labelledby="storefront-brands"
+            @pointerenter="setBrandHover($event, true)"
+            @pointerleave="setBrandHover($event, false)"
         >
             <div class="zd-section-title">
                 <div>
@@ -447,17 +523,37 @@ const guideItems = [
                         >{{ t('shop.design.brands.all') }}
                         <ArrowRight class="size-4"
                     /></Link>
-                    <div
-                        v-if="canScrollBrandsBack || canScrollBrandsForward"
-                        class="flex gap-1.5"
-                    >
+                    <div v-if="hasScrollableBrands" class="flex gap-1.5">
+                        <button
+                            v-if="reducedMotion !== 'reduce'"
+                            type="button"
+                            class="zd-brand-arrow"
+                            aria-controls="storefront-brand-track"
+                            :aria-label="
+                                t(
+                                    brandAutoplayEnabled
+                                        ? 'shop.design.brands.pause'
+                                        : 'shop.design.brands.play',
+                                )
+                            "
+                            @click="
+                                brandAutoplayEnabled = !brandAutoplayEnabled
+                            "
+                        >
+                            <Pause
+                                v-if="brandAutoplayEnabled"
+                                class="size-4"
+                                aria-hidden="true"
+                            />
+                            <Play v-else class="size-4" aria-hidden="true" />
+                        </button>
                         <button
                             type="button"
                             class="zd-brand-arrow"
                             aria-controls="storefront-brand-track"
                             :aria-label="t('shop.design.brands.previous')"
                             :aria-disabled="!canScrollBrandsBack"
-                            @click="scrollBrands(-1)"
+                            @click="navigateBrands(-1)"
                         >
                             <ChevronLeft class="size-4" aria-hidden="true" />
                         </button>
@@ -467,7 +563,7 @@ const guideItems = [
                             aria-controls="storefront-brand-track"
                             :aria-label="t('shop.design.brands.next')"
                             :aria-disabled="!canScrollBrandsForward"
-                            @click="scrollBrands(1)"
+                            @click="navigateBrands(1)"
                         >
                             <ChevronRight class="size-4" aria-hidden="true" />
                         </button>
@@ -478,6 +574,10 @@ const guideItems = [
                 id="storefront-brand-track"
                 ref="brandTrack"
                 class="zd-brand-track"
+                @pointerdown="deferBrandAutoplay()"
+                @pointerup="deferBrandAutoplay()"
+                @pointercancel="deferBrandAutoplay()"
+                @wheel.passive="deferBrandAutoplay()"
                 @scroll.passive="updateBrandControls"
             >
                 <Link
