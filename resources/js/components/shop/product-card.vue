@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Heart } from 'lucide-vue-next';
+import { Heart, ShoppingBag } from 'lucide-vue-next';
 import { computed } from 'vue';
 import PriceDisplay from '@/components/shop/price-display.vue';
 import StarRating from '@/components/shop/star-rating.vue';
@@ -13,7 +13,7 @@ import * as shop from '@/routes/shop';
 import { ProductType } from '@/types/shop';
 import type { Product } from '@/types/shop';
 
-const props = defineProps<{ product: Product }>();
+const props = defineProps<{ product: Product; catalogHome?: boolean }>();
 
 const { t } = useTrans();
 const { localized } = useLocalizedRoute();
@@ -88,7 +88,104 @@ function toggleWishlist(event: MouseEvent): void {
 </script>
 
 <template>
+    <article v-if="catalogHome" class="zd-product">
+        <div class="zd-product-image">
+            <Link
+                :href="href"
+                :aria-label="product.name"
+                class="grid size-full place-items-center"
+            >
+                <img
+                    v-if="thumbnail"
+                    :src="thumbnail"
+                    :alt="product.name"
+                    loading="lazy"
+                    class="size-full object-contain p-3"
+                />
+                <ShoppingBag
+                    v-else
+                    class="size-9 text-[#82a7c3]"
+                    aria-hidden="true"
+                />
+            </Link>
+            <span
+                v-if="product.is_bundle || onSale"
+                class="absolute top-2 left-2 rounded-md bg-white px-2 py-1 text-[10px] font-semibold"
+            >
+                {{
+                    t(
+                        product.is_bundle
+                            ? 'shop.product.badge_bundle'
+                            : 'shop.product.badge_sale',
+                    )
+                }}
+            </span>
+            <button
+                type="button"
+                class="zd-iconbtn absolute top-2 right-2"
+                :aria-pressed="wishlisted"
+                :aria-label="
+                    t(
+                        wishlisted
+                            ? 'shop.product.remove_from_wishlist'
+                            : 'shop.product.add_to_wishlist',
+                    )
+                "
+                @click="toggleWishlist"
+            >
+                <Heart
+                    class="size-4"
+                    :class="{ 'text-rose': wishlisted }"
+                    :fill="wishlisted ? 'currentColor' : 'none'"
+                    aria-hidden="true"
+                />
+            </button>
+        </div>
+        <div class="flex flex-1 flex-col p-1.5 pt-3 sm:p-2.5 sm:pt-3">
+            <p class="min-h-4 text-[11px] text-[#50677c]">
+                {{ product.brand?.name }}
+            </p>
+            <h3 class="mb-2 text-[13px] leading-tight font-bold sm:text-[15px]">
+                <Link :href="href">{{ product.name }}</Link>
+            </h3>
+            <span
+                class="mb-2 text-[10px]"
+                :class="inStock ? 'text-emerald-700' : 'text-[#50677c]'"
+                >{{
+                    t(
+                        inStock
+                            ? 'shop.product.in_stock'
+                            : 'shop.product.out_of_stock',
+                    )
+                }}</span
+            >
+            <div class="mt-auto flex items-end justify-between gap-2">
+                <PriceDisplay :price="price" size="sm" class="min-w-0" />
+                <Link
+                    v-if="hasVariants || product.is_bundle"
+                    :href="href"
+                    class="zd-iconbtn zd-yellow"
+                    :aria-label="t('shop.product.choose_options')"
+                    :title="t('shop.product.choose_options')"
+                    ><ShoppingBag class="size-4" aria-hidden="true"
+                /></Link>
+                <button
+                    v-else
+                    type="button"
+                    class="zd-iconbtn zd-yellow disabled:cursor-not-allowed disabled:opacity-40"
+                    :disabled="!inStock || !price"
+                    :aria-label="t('shop.product.order_now')"
+                    :title="t('shop.product.order_now')"
+                    @click="addToCart"
+                >
+                    <ShoppingBag class="size-4" aria-hidden="true" />
+                </button>
+            </div>
+        </div>
+    </article>
+
     <article
+        v-else
         class="group relative flex flex-col rounded-lg border border-rule bg-paper p-4 transition duration-200 ease-brand hover:-translate-y-[3px] hover:border-brand-line hover:shadow-md"
     >
         <div

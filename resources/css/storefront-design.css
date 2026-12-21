@@ -1,0 +1,349 @@
+@layer components {
+    .zd-store {
+        --zd-ink: #102a44;
+        --zd-navy: #082748;
+        --zd-blue: #04518c;
+        --zd-yellow: #ffcc17;
+        --zd-line: #d9e5ee;
+        background: #f4f8fc;
+        color: var(--zd-ink);
+        font-family: Inter, 'Segoe UI', Arial, sans-serif;
+    }
+
+    .zd-store :is(a, button):focus-visible {
+        outline: 2px solid #0875ba;
+        outline-offset: 3px;
+    }
+
+    .zd-wrap {
+        width: min(1280px, calc(100% - 80px));
+        margin-inline: auto;
+    }
+
+    .zd-top {
+        @apply text-xs;
+        background: var(--zd-navy);
+        color: #d4e6f3;
+    }
+
+    .zd-btn {
+        @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[9px] border border-transparent px-4 text-sm font-bold transition;
+    }
+
+    .zd-btn:hover,
+    .zd-iconbtn:hover {
+        filter: brightness(0.95);
+    }
+    .zd-blue {
+        background: var(--zd-blue);
+        color: white;
+    }
+    .zd-yellow {
+        background: var(--zd-yellow);
+        color: var(--zd-navy);
+    }
+    .zd-outline {
+        background: white;
+        color: var(--zd-navy);
+        border-color: #a9c8df;
+    }
+
+    .zd-search {
+        @apply relative flex min-h-[47px] min-w-0 flex-1 items-center rounded-[9px] border bg-[#f2f6fb] focus-within:ring-2 focus-within:ring-[#04518c];
+        border-color: var(--zd-line);
+    }
+
+    .zd-actions a,
+    .zd-mobile > * {
+        @apply relative flex flex-col items-center gap-0.5 text-[11px] font-bold;
+    }
+
+    .zd-actions b,
+    .zd-mobile b {
+        @apply absolute -top-1 right-0 min-w-4 rounded-full px-1 text-center text-[10px];
+        background: var(--zd-yellow);
+        color: var(--zd-navy);
+    }
+
+    .zd-mobile {
+        @apply fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t bg-white py-2 text-[#284b6b] md:hidden;
+        border-color: var(--zd-line);
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 24px #08274812;
+    }
+
+    .zd-mobile b {
+        right: calc(50% - 18px);
+    }
+
+    .zd-quick {
+        @apply flex items-center gap-[7px] overflow-x-auto py-3 pb-[15px];
+        scrollbar-width: thin;
+    }
+    .zd-quick a,
+    .zd-pill {
+        @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold text-[#24465f];
+        border-color: var(--zd-line);
+    }
+    .zd-quick .zd-quick-advisor {
+        @apply ml-auto bg-[#e6f3fd] text-[#04518c];
+    }
+    .zd-pill[aria-pressed='true'] {
+        border-color: var(--zd-navy);
+        background: var(--zd-navy);
+        color: white;
+    }
+    .zd-hero {
+        @apply relative isolate grid min-h-[399px] grid-cols-[55%_45%] overflow-hidden rounded-[21px] border border-[#c9e5f8];
+        background: linear-gradient(116deg, #eef8ff 10%, #dcf0fd 60%, #b6dbf5);
+    }
+    .zd-hero-copy {
+        @apply relative z-10 py-10 pl-12;
+    }
+    .zd-kicker {
+        @apply text-[11px] leading-snug font-extrabold tracking-[.14em] text-[#04518c] uppercase;
+    }
+    .zd-kicker i {
+        @apply mr-2 inline-block h-[3px] w-5 bg-[#ffcc17] align-middle;
+    }
+    .zd-hero h1 {
+        @apply my-5 font-black text-[#072746];
+        font-size: clamp(55px, 6.35vw, 102px);
+        line-height: 0.9;
+        letter-spacing: -0.064em;
+        word-spacing: 0.08em;
+        overflow-wrap: anywhere;
+    }
+    .zd-hero h1 span {
+        color: #9a6800;
+    }
+    .zd-hero-art {
+        @apply relative min-w-0;
+    }
+    .zd-hero-art::before,
+    .zd-hero-art::after {
+        position: absolute;
+        content: '';
+        border-radius: 50%;
+        transform: rotate(-17deg);
+    }
+    .zd-hero-art::before {
+        z-index: 1;
+        width: 150%;
+        height: 66%;
+        right: -40%;
+        bottom: -42%;
+        background: var(--zd-yellow);
+        box-shadow: 0 -14px 0 #5eb8ed5c;
+    }
+    .zd-hero-art::after {
+        width: 140%;
+        height: 70%;
+        right: -33%;
+        bottom: -31%;
+        border: 1px solid #4892c044;
+    }
+    .zd-hero-bg {
+        @apply absolute inset-0 size-full object-cover;
+        mask-image: linear-gradient(90deg, transparent, black 36%);
+    }
+    .zd-hero-pack {
+        @apply absolute z-[2] object-contain;
+        height: 88%;
+        width: min(63%, 310px);
+        bottom: 7%;
+        right: 23%;
+        filter: drop-shadow(18px 20px 18px #09284945);
+        transform: rotate(-4deg);
+    }
+    .zd-hero-word {
+        @apply absolute top-[18%] right-[3%] leading-none font-black text-[#0764a61b];
+        font-size: clamp(70px, 14vw, 211px);
+        letter-spacing: -0.1em;
+    }
+    .zd-art-caption {
+        @apply absolute right-[4%] bottom-[5%] z-[3] text-right text-[9px] font-bold tracking-wider text-[#0d426b];
+    }
+    .zd-art-caption strong {
+        @apply block text-[13px];
+    }
+    .zd-block {
+        @apply mt-[43px];
+    }
+    .zd-section-title {
+        @apply mb-[15px] flex items-end justify-between gap-3.5;
+    }
+    .zd-title {
+        @apply my-1.5 font-extrabold;
+        font-size: clamp(30px, 3.1vw, 50px);
+        letter-spacing: -0.045em;
+        word-spacing: 0.05em;
+        line-height: 1.03;
+    }
+    .zd-subtitle {
+        @apply text-sm leading-relaxed text-[#50677c];
+    }
+    .zd-textlink {
+        @apply inline-flex shrink-0 items-center gap-1.5 text-[13px] leading-tight font-extrabold text-[#075184];
+    }
+    .zd-category {
+        @apply flex min-h-[74px] items-center gap-2.5 rounded-xl border bg-white p-3 hover:border-[#75aed5];
+        border-color: var(--zd-line);
+    }
+    .zd-category-icon {
+        @apply grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#e6f3fd] text-[#04518c];
+    }
+    .zd-category:nth-child(3n + 1) .zd-category-icon {
+        @apply bg-[#fff4c3] text-[#735700];
+    }
+    .zd-trust {
+        @apply grid grid-cols-2 gap-y-2 rounded-[14px] border bg-white py-3 lg:grid-cols-4;
+        border-color: var(--zd-line);
+    }
+    .zd-trust a {
+        @apply flex min-w-0 items-center gap-2 border-r px-3 py-2 sm:gap-3 sm:px-4;
+        border-color: var(--zd-line);
+    }
+    .zd-trust a:last-child {
+        border-right: 0;
+    }
+    .zd-product {
+        @apply flex min-w-0 flex-col rounded-[14px] border bg-white p-2;
+        border-color: var(--zd-line);
+    }
+    .zd-product-image {
+        @apply relative h-[168px] rounded-[9px];
+        background: radial-gradient(ellipse at 50% 70%, white, #eaf4fd);
+    }
+    .zd-product-image a {
+        min-height: 0;
+    }
+    .zd-iconbtn {
+        @apply grid size-9 shrink-0 place-items-center rounded-lg bg-white text-[#04518c];
+    }
+    .zd-iconbtn.zd-yellow {
+        background: var(--zd-yellow);
+        color: var(--zd-navy);
+    }
+    .zd-finder,
+    .zd-business {
+        @apply grid items-center gap-6 rounded-[21px] border p-6 sm:p-10 md:grid-cols-[1.25fr_1fr];
+    }
+    .zd-finder {
+        @apply border-[#0a4f82] text-white;
+        background: linear-gradient(115deg, #082748, #04518c);
+    }
+    .zd-finder :is(.zd-kicker, .zd-subtitle) {
+        color: #cbe7f9;
+    }
+    .zd-finder-art {
+        @apply grid min-h-[145px] place-items-center gap-3 rounded-2xl border border-white/25 p-5 text-[#c1e3fd];
+        background: linear-gradient(120deg, #ffffff0c, #ffffff20);
+    }
+    .zd-finder-art span {
+        @apply rounded-full border border-white/30 px-3 py-1 text-xs font-semibold;
+    }
+    .zd-brand {
+        @apply grid min-h-[89px] place-items-center rounded-xl border border-[#d9e5ee] bg-white px-3 text-center text-lg font-black text-[#04518c] hover:border-[#75aed5] sm:text-2xl;
+    }
+    .zd-business {
+        @apply border-[#d9e5ee] bg-[#e7f4fc];
+    }
+    .zd-business > div:last-child > span {
+        @apply flex items-center gap-2 rounded-xl border border-[#d9e5ee] bg-white px-4 py-3 text-sm font-bold;
+    }
+    .zd-guide {
+        @apply min-w-0 overflow-hidden rounded-[14px] border border-[#d9e5ee] bg-white hover:border-[#75aed5];
+    }
+    .zd-guide-art {
+        @apply relative flex h-36 items-center overflow-hidden bg-[#e6f3fd] p-4;
+    }
+    .zd-guide:nth-child(2) .zd-guide-art {
+        @apply bg-[#d8edfa];
+    }
+    .zd-guide:nth-child(3) .zd-guide-art {
+        @apply bg-[#fff2bb];
+    }
+    .zd-guide-art > span {
+        @apply z-10 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold tracking-wide text-[#04518c];
+    }
+    .zd-guide-art img {
+        @apply absolute right-[12%] h-[85%] w-[40%] object-contain;
+    }
+    .zd-footer-links {
+        @apply flex flex-col items-start gap-2 text-xs text-[#b8cee1] sm:text-sm;
+    }
+    .zd-footer-links h2 {
+        @apply mb-1 font-bold text-white;
+    }
+    .zd-footer-links a:hover {
+        @apply text-white underline;
+    }
+
+    @media (max-width: 1000px) {
+        .zd-wrap {
+            width: calc(100% - 40px);
+        }
+        .zd-hero-copy {
+            padding-left: 31px;
+        }
+    }
+    @media (max-width: 639px) {
+        .zd-wrap {
+            width: calc(100% - 28px);
+        }
+        .zd-actions a > span {
+            display: none;
+        }
+        .zd-search {
+            order: 3;
+            flex-basis: 100%;
+        }
+        .zd-hero {
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 0;
+        }
+        .zd-hero-copy {
+            padding: 24px 17px 4px;
+        }
+        .zd-hero h1 {
+            font-size: clamp(40px, 13vw, 64px);
+        }
+        .zd-hero-copy .zd-btn {
+            min-height: 37px;
+            padding-inline: 9px;
+            font-size: 11px;
+        }
+        .zd-hero-art {
+            min-height: 184px;
+        }
+        .zd-hero-pack {
+            right: 26%;
+        }
+        .zd-hero-word {
+            right: 8%;
+        }
+        .zd-block {
+            margin-top: 32px;
+        }
+        .zd-section-title {
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .zd-category {
+            padding: 8px;
+            gap: 7px;
+            min-height: 64px;
+        }
+        .zd-category-icon {
+            width: 32px;
+            height: 32px;
+        }
+        .zd-product-image {
+            height: 126px;
+        }
+        .zd-trust a:nth-child(2n) {
+            border-right: 0;
+        }
+    }
+}

@@ -20,9 +20,14 @@ type SearchSuggestion = {
     storefront_price: StorefrontPrice | null;
 };
 
+defineProps<{ catalogHome?: boolean }>();
+
 const { t } = useTrans();
 const { localized } = useLocalizedRoute();
 const http = useHttp();
+
+const field = useTemplateRef<HTMLInputElement>('field');
+defineExpose({ focus: () => field.value?.focus() });
 
 const term = ref<string>('');
 const open = ref<boolean>(false);
@@ -105,7 +110,11 @@ function submitSearch(): void {
         return;
     }
 
-    router.get(localized(shop.search.url()), { q: query }, { preserveState: false });
+    router.get(
+        localized(shop.search.url()),
+        { q: query },
+        { preserveState: false },
+    );
 }
 
 function closeSuggestions(): void {
@@ -121,10 +130,20 @@ function productHref(slug: string): string {
     <form
         ref="root"
         role="search"
-        class="relative mx-auto hidden w-full max-w-[560px] md:block"
+        :class="
+            catalogHome
+                ? 'zd-search'
+                : 'relative mx-auto hidden w-full max-w-[560px] md:block'
+        "
         @submit.prevent="submitSearch"
     >
+        <Search
+            v-if="catalogHome"
+            class="ml-3 size-[19px] shrink-0 text-[#315b7c]"
+            aria-hidden="true"
+        />
         <input
+            ref="field"
             v-model="term"
             type="search"
             autocomplete="off"
@@ -133,17 +152,32 @@ function productHref(slug: string): string {
             aria-controls="header-search-results"
             :aria-expanded="open"
             :aria-busy="loading"
-            :placeholder="t('shop.search.placeholder')"
+            :placeholder="
+                t(
+                    catalogHome
+                        ? 'shop.design.search.placeholder'
+                        : 'shop.search.placeholder',
+                )
+            "
             :aria-label="t('shop.search.aria_label')"
-            class="w-full rounded-full border border-rule-strong bg-muted py-3.5 pr-14 pl-5 text-base transition placeholder:text-ink-faint focus:border-brand focus:bg-paper focus:ring-4 focus:ring-brand/12 focus:outline-none"
+            :class="
+                catalogHome
+                    ? 'min-w-0 flex-1 bg-transparent px-2 text-base outline-none sm:text-sm'
+                    : 'w-full rounded-full border border-rule-strong bg-muted py-3.5 pr-14 pl-5 text-base transition placeholder:text-ink-faint focus:border-brand focus:bg-paper focus:ring-4 focus:ring-brand/12 focus:outline-none'
+            "
             @keydown.escape.prevent="closeSuggestions"
         />
         <button
             type="submit"
-            class="absolute top-1/2 right-[5px] grid size-[42px] -translate-y-1/2 place-items-center rounded-full bg-primary text-paper transition hover:bg-brand-deep"
+            :class="
+                catalogHome
+                    ? 'zd-btn zd-yellow mr-1 min-h-9 px-3 text-xs'
+                    : 'absolute top-1/2 right-[5px] grid size-[42px] -translate-y-1/2 place-items-center rounded-full bg-primary text-paper transition hover:bg-brand-deep'
+            "
             :aria-label="t('shop.nav.search')"
         >
-            <Search class="size-[18px]" aria-hidden="true" />
+            <span v-if="catalogHome">{{ t('shop.design.search.submit') }}</span>
+            <Search v-else class="size-[18px]" aria-hidden="true" />
         </button>
 
         <div
@@ -206,7 +240,11 @@ function productHref(slug: string): string {
                 </ul>
 
                 <Link
-                    :href="localized(shop.search.url({ query: { q: term.trim() } }))"
+                    :href="
+                        localized(
+                            shop.search.url({ query: { q: term.trim() } }),
+                        )
+                    "
                     class="block border-t border-rule px-4 py-3 text-center font-mono text-xs font-semibold tracking-[0.04em] text-brand transition hover:bg-brand-soft"
                     @click="closeSuggestions"
                 >
