@@ -112,7 +112,7 @@ const accountUrl = computed(() =>
         </div>
     </div>
 
-    <header class="relative z-40 border-b border-[#d9e5ee] bg-white">
+    <header class="zd-header relative z-40 border-b border-[#d9e5ee] bg-white">
         <div
             class="zd-wrap flex min-h-[4rem] flex-wrap items-center gap-2 py-2 sm:min-h-[85px] sm:flex-nowrap sm:gap-3 xl:gap-[18px]"
         >
@@ -137,7 +137,7 @@ const accountUrl = computed(() =>
                 <button
                     ref="megaTrigger"
                     type="button"
-                    class="zd-btn zd-blue max-sm:min-h-9 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
+                    class="zd-btn zd-blue zd-catalog-trigger max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
                     :aria-expanded="
                         desktop ? megaOpen : Boolean(props.mobileMenuOpen)
                     "
@@ -158,7 +158,9 @@ const accountUrl = computed(() =>
                     @close-menu="closeMega()"
                 />
             </div>
-            <HeaderSearch ref="search" catalog-home />
+            <div class="zd-header-search-slot">
+                <HeaderSearch ref="search" catalog-home />
+            </div>
             <div
                 class="zd-actions ml-auto flex shrink-0 items-center gap-3 text-[#284b6b] xl:gap-4"
             >
