@@ -260,8 +260,24 @@
     .zd-finder-art span {
         @apply rounded-full border border-white/30 px-3 py-1 text-xs font-semibold;
     }
+    .zd-brand-track {
+        @apply flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain sm:gap-3;
+        scrollbar-width: none;
+    }
+    .zd-brand-track::-webkit-scrollbar {
+        display: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .zd-brand-track {
+            scroll-behavior: smooth;
+        }
+    }
     .zd-brand {
-        @apply grid min-h-[89px] place-items-center rounded-xl border border-[#d9e5ee] bg-white px-3 text-center text-lg font-black text-[#04518c] hover:border-[#75aed5] sm:text-2xl;
+        @apply grid min-h-12 w-30 shrink-0 snap-start place-items-center rounded-lg border border-[#d9e5ee] bg-white px-2 py-1.5 text-center text-xs leading-tight font-extrabold break-words text-[#04518c] hover:border-[#75aed5] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#04518c] sm:min-h-14 sm:w-37 sm:px-3 sm:text-sm lg:w-40;
+        overflow-wrap: anywhere;
+    }
+    .zd-brand-arrow {
+        @apply grid size-10 place-items-center rounded-lg border border-[#d9e5ee] bg-white text-[#04518c] hover:border-[#75aed5] focus-visible:outline-2 focus-visible:outline-[#04518c] aria-disabled:cursor-default aria-disabled:opacity-45 aria-disabled:hover:border-[#d9e5ee];
     }
     .zd-business {
         @apply border-[#d9e5ee] bg-[#e7f4fc];

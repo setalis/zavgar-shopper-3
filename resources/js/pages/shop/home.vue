@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { useResizeObserver } from '@vueuse/core';
 import {
     ArrowRight,
     Boxes,
     CarFront,
+    ChevronLeft,
+    ChevronRight,
     Droplet,
     Filter,
     Headphones,
@@ -15,7 +18,7 @@ import {
     Video,
     Wrench,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import DiscountBanners from '@/components/shop/discount-banners.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import {
@@ -76,8 +79,53 @@ const brandsShown = computed(() => {
     return [
         ...featured,
         ...props.brands.filter((brand) => !featured.includes(brand)),
-    ].slice(0, 4);
+    ];
 });
+const brandTrack = ref<HTMLDivElement | null>(null);
+const canScrollBrandsBack = ref(false);
+const canScrollBrandsForward = ref(false);
+
+function updateBrandControls() {
+    const track = brandTrack.value;
+    canScrollBrandsBack.value = !!track && track.scrollLeft > 1;
+    canScrollBrandsForward.value =
+        !!track && track.scrollWidth - track.clientWidth - track.scrollLeft > 1;
+}
+
+function scrollBrands(direction: -1 | 1) {
+    const track = brandTrack.value;
+
+    if (
+        !track ||
+        !(direction === -1
+            ? canScrollBrandsBack.value
+            : canScrollBrandsForward.value)
+    ) {
+        return;
+    }
+
+    const first = track.children[0];
+    const second = track.children[1];
+
+    if (!first || !second) {
+        return;
+    }
+
+    const step =
+        second.getBoundingClientRect().left -
+        first.getBoundingClientRect().left;
+
+    if (step <= 0) {
+        return;
+    }
+
+    const pageSize = Math.max(1, Math.floor(track.clientWidth / step));
+    track.scrollBy({ left: direction * pageSize * step });
+}
+
+useResizeObserver(brandTrack, updateBrandControls);
+watch(brandsShown, updateBrandControls, { flush: 'post' });
+
 const activeTab = ref<'featured' | 'latest'>(
     props.featuredProducts.length ? 'featured' : 'latest',
 );
@@ -392,12 +440,46 @@ const guideItems = [
                         {{ t('shop.design.brands.body') }}
                     </p>
                 </div>
-                <Link :href="localized(shop.brands.url())" class="zd-textlink"
-                    >{{ t('shop.design.brands.all') }}
-                    <ArrowRight class="size-4"
-                /></Link>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <Link
+                        :href="localized(shop.brands.url())"
+                        class="zd-textlink"
+                        >{{ t('shop.design.brands.all') }}
+                        <ArrowRight class="size-4"
+                    /></Link>
+                    <div
+                        v-if="canScrollBrandsBack || canScrollBrandsForward"
+                        class="flex gap-1.5"
+                    >
+                        <button
+                            type="button"
+                            class="zd-brand-arrow"
+                            aria-controls="storefront-brand-track"
+                            :aria-label="t('shop.design.brands.previous')"
+                            :aria-disabled="!canScrollBrandsBack"
+                            @click="scrollBrands(-1)"
+                        >
+                            <ChevronLeft class="size-4" aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            class="zd-brand-arrow"
+                            aria-controls="storefront-brand-track"
+                            :aria-label="t('shop.design.brands.next')"
+                            :aria-disabled="!canScrollBrandsForward"
+                            @click="scrollBrands(1)"
+                        >
+                            <ChevronRight class="size-4" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            <div
+                id="storefront-brand-track"
+                ref="brandTrack"
+                class="zd-brand-track"
+                @scroll.passive="updateBrandControls"
+            >
                 <Link
                     v-for="brand in brandsShown"
                     :key="brand.id"
