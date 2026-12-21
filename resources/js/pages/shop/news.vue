@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { Newspaper, Search } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
-import Container from '@/components/shop/container.vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import NewsCard from '@/components/shop/news-card.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
@@ -36,6 +35,17 @@ const { localized } = useLocalizedRoute();
 const search = ref<string>(props.filters.q);
 let debounceId: number | undefined;
 
+const featuredArticle = computed(() =>
+    props.articles.current_page === 1 && !props.filters.q
+        ? props.articles.data[0]
+        : undefined,
+);
+const remainingArticles = computed(() =>
+    featuredArticle.value ? props.articles.data.slice(1) : props.articles.data,
+);
+
+onBeforeUnmount(() => window.clearTimeout(debounceId));
+
 const crumbs = computed(() => [
     { label: t('shop.nav.home'), href: localized(home.url()) },
     { label: t('shop.news.heading') },
@@ -65,6 +75,7 @@ watch(search, (value) => {
     <Head :title="t('shop.news.title')" />
 
     <PageHead
+        catalog-design
         :title="t('shop.news.heading')"
         :description="t('shop.news.subtitle')"
         :crumbs="crumbs"
@@ -77,17 +88,18 @@ watch(search, (value) => {
             <input
                 v-model="search"
                 type="search"
+                maxlength="100"
                 :placeholder="t('shop.news.search_placeholder')"
                 :aria-label="t('shop.news.search_aria')"
-                class="w-full rounded-full border border-rule-strong bg-paper py-3.5 pr-5 pl-13 text-base transition placeholder:text-ink-faint focus:border-brand focus:ring-4 focus:ring-brand/12 focus:outline-none"
+                class="w-full rounded-[10px] border border-[#d9e5ee] bg-white py-3.5 pr-5 pl-13 text-base transition placeholder:text-ink-faint focus:border-brand focus:ring-4 focus:ring-brand/12 focus:outline-none"
             />
         </div>
     </PageHead>
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div
             v-if="!articles.data.length"
-            class="flex flex-col items-center justify-center rounded-lg border border-rule bg-paper py-20 text-center"
+            class="zd-detail-panel flex flex-col items-center justify-center px-6 py-14 text-center"
         >
             <Newspaper class="size-10 text-ink-faint" aria-hidden="true" />
             <h3 class="mt-4 font-heading text-md font-bold text-ink">
@@ -96,9 +108,17 @@ watch(search, (value) => {
         </div>
 
         <template v-else>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <NewsCard
+                v-if="featuredArticle"
+                :article="featuredArticle"
+                featured
+            />
+            <div
+                v-if="remainingArticles.length"
+                class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            >
                 <NewsCard
-                    v-for="article in articles.data"
+                    v-for="article in remainingArticles"
                     :key="article.id"
                     :article="article"
                 />
@@ -109,5 +129,5 @@ watch(search, (value) => {
                 :label="t('shop.news.pagination')"
             />
         </template>
-    </Container>
+    </div>
 </template>

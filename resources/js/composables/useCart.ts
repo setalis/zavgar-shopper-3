@@ -18,22 +18,30 @@ export function useCart() {
         });
     }
 
-    function update(lineId: number, quantity: number): void {
+    function update(
+        lineId: number,
+        quantity: number,
+        onFinish?: () => void,
+    ): void {
         router.patch(
             localized(cart.update.url({ line: lineId })),
             { quantity },
-            { preserveScroll: true },
+            { preserveScroll: true, onFinish },
         );
     }
 
-    function remove(lineId: number): void {
+    function remove(lineId: number, onFinish?: () => void): void {
         router.delete(localized(cart.destroy.url({ line: lineId })), {
             preserveScroll: true,
+            onFinish,
         });
     }
 
-    function clear(): void {
-        router.delete(localized(cart.clear.url()), { preserveScroll: true });
+    function clear(onFinish?: () => void): void {
+        router.delete(localized(cart.clear.url()), {
+            preserveScroll: true,
+            onFinish,
+        });
     }
 
     return { add, update, remove, clear };

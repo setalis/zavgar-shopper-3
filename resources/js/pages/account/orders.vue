@@ -7,7 +7,7 @@ import ProductPagination from '@/components/shop/product-pagination.vue';
 import { Button } from '@/components/ui/button';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useTrans } from '@/composables/useTrans';
-import { formatMoney } from '@/lib/format';
+import { formatLocale, formatMoney } from '@/lib/format';
 import { orders as accountOrders } from '@/routes/account';
 import { show as ordersShow } from '@/routes/account/orders';
 import * as shop from '@/routes/shop';
@@ -60,7 +60,7 @@ const props = defineProps<{
     filters: { tab: string };
 }>();
 
-const { t } = useTrans();
+const { t, locale } = useTrans();
 const { localized } = useLocalizedRoute();
 
 const tabs = computed(() => [
@@ -83,8 +83,11 @@ function formatDate(value: string, format: 'short' | 'long' = 'long'): string {
     const date = new Date(value);
 
     return format === 'short'
-        ? date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' })
-        : date.toLocaleDateString('en-US', {
+        ? date.toLocaleDateString(formatLocale(locale.value), {
+              month: 'short',
+              day: '2-digit',
+          })
+        : date.toLocaleDateString(formatLocale(locale.value), {
               month: 'short',
               day: '2-digit',
               year: 'numeric',
@@ -132,7 +135,7 @@ function shippingLabel(order: Order): string {
     <Head :title="t('account.orders.title')" />
 
     <div class="flex items-center gap-3">
-        <h1 class="font-heading text-2xl font-bold text-ink">
+        <h1 class="zd-account-title">
             {{ t('account.orders.heading') }}
         </h1>
         <span
@@ -143,8 +146,8 @@ function shippingLabel(order: Order): string {
         </span>
     </div>
 
-    <div class="mt-6 flex items-center justify-between">
-        <div class="flex items-center gap-1 rounded-lg border border-rule p-1">
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
             <button
                 v-for="tab in tabs"
                 :key="tab.value"
@@ -162,10 +165,7 @@ function shippingLabel(order: Order): string {
         </div>
     </div>
 
-    <div
-        v-if="!orders.data.length"
-        class="mt-12 flex flex-col items-center justify-center text-center"
-    >
+    <div v-if="!orders.data.length" class="zd-account-empty">
         <ShoppingBag class="size-12 text-ink-faint" aria-hidden="true" />
         <h3 class="mt-4 text-sm font-medium text-ink">
             {{ t('account.orders.empty.title') }}
@@ -183,10 +183,10 @@ function shippingLabel(order: Order): string {
             <div
                 v-for="order in orders.data"
                 :key="order.id"
-                class="overflow-hidden rounded-xl border border-rule"
+                class="overflow-hidden rounded-xl border border-[#d9e5ee] bg-white"
             >
                 <div
-                    class="flex flex-wrap items-start justify-between gap-4 border-b border-rule bg-muted px-5 py-4"
+                    class="flex flex-wrap items-start justify-between gap-4 border-b border-[#d9e5ee] bg-[#e7f4fc] px-4 py-3 sm:px-5 sm:py-4"
                 >
                     <div class="flex flex-wrap items-center gap-8 text-sm">
                         <div>
@@ -290,14 +290,14 @@ function shippingLabel(order: Order): string {
                             class="flex gap-4"
                         >
                             <div
-                                class="size-24 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-rule"
+                                class="size-16 shrink-0 overflow-hidden rounded-lg bg-[#e7f4fc] ring-1 ring-[#d9e5ee] sm:size-20"
                             >
                                 <img
                                     v-if="itemThumbnail(item)"
                                     :src="itemThumbnail(item)!"
                                     :alt="item.name"
                                     loading="lazy"
-                                    class="size-full object-cover object-center"
+                                    class="size-full object-contain p-1.5"
                                 />
                             </div>
                             <div class="min-w-0 flex-1">
@@ -342,7 +342,9 @@ function shippingLabel(order: Order): string {
                                     }}
                                 </p>
                             </div>
-                            <p class="shrink-0 text-sm font-medium text-ink">
+                            <p
+                                class="shrink-0 text-right text-xs font-medium text-ink sm:text-sm"
+                            >
                                 {{
                                     formatMoney(
                                         item.unit_price_amount * item.quantity,

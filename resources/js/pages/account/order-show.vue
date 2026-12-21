@@ -4,7 +4,7 @@ import OrderStatusBadge from '@/components/account/order-status-badge.vue';
 import Card from '@/components/shop/card.vue';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useTrans } from '@/composables/useTrans';
-import { formatMoney } from '@/lib/format';
+import { formatLocale, formatMoney } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { orders as accountOrders } from '@/routes/account';
 import * as shop from '@/routes/shop';
@@ -59,7 +59,7 @@ type Order = {
 
 const props = defineProps<{ order: Order }>();
 
-const { t } = useTrans();
+const { t, locale } = useTrans();
 const { localized } = useLocalizedRoute();
 
 const shippingPrice =
@@ -76,7 +76,7 @@ function thumbnail(item: OrderItem): string | null {
 }
 
 function formatDate(value: string): string {
-    return new Date(value).toLocaleDateString('en-US', {
+    return new Date(value).toLocaleDateString(formatLocale(locale.value), {
         month: 'short',
         day: '2-digit',
         year: 'numeric',
@@ -93,7 +93,7 @@ function formatDate(value: string): string {
         "
     />
 
-    <nav class="flex items-center gap-2 text-sm text-ink-mute">
+    <nav class="flex flex-wrap items-center gap-2 text-sm text-ink-mute">
         <Link :href="localized(dashboard.url())" class="hover:text-ink">{{
             t('account.order_show.breadcrumb.account')
         }}</Link>
@@ -108,7 +108,7 @@ function formatDate(value: string): string {
     </nav>
 
     <div class="mt-6">
-        <h1 class="font-heading text-2xl font-bold text-ink">
+        <h1 class="zd-account-title">
             {{ t('account.order_show.heading') }}
         </h1>
         <p class="mt-1 text-sm text-ink-mute">
@@ -190,7 +190,9 @@ function formatDate(value: string): string {
                         <dt class="text-ink-mute">
                             {{ t('account.order_show.summary.delivery') }}
                             <span
-                                v-if="carrierName || order.shipping_service_name"
+                                v-if="
+                                    carrierName || order.shipping_service_name
+                                "
                                 class="text-ink-faint"
                                 >({{
                                     [carrierName, order.shipping_service_name]
@@ -237,14 +239,14 @@ function formatDate(value: string): string {
                     class="flex gap-4 px-5 py-4"
                 >
                     <div
-                        class="size-24 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-rule"
+                        class="size-16 shrink-0 overflow-hidden rounded-lg bg-[#e7f4fc] ring-1 ring-[#d9e5ee] sm:size-20"
                     >
                         <img
                             v-if="thumbnail(item)"
                             :src="thumbnail(item)!"
                             :alt="item.name"
                             loading="lazy"
-                            class="size-full object-cover object-center"
+                            class="size-full object-contain p-1.5"
                         />
                     </div>
                     <div class="min-w-0 flex-1">
@@ -252,7 +254,9 @@ function formatDate(value: string): string {
                             v-if="item.product?.slug"
                             :href="
                                 localized(
-                                    shop.product.url({ product: item.product.slug }),
+                                    shop.product.url({
+                                        product: item.product.slug,
+                                    }),
                                 )
                             "
                             class="line-clamp-2 font-heading text-sm font-medium text-ink hover:underline"
@@ -284,7 +288,9 @@ function formatDate(value: string): string {
                             }}
                         </p>
                     </div>
-                    <p class="shrink-0 text-sm font-medium text-ink">
+                    <p
+                        class="shrink-0 text-right text-xs font-medium text-ink sm:text-sm"
+                    >
                         {{
                             formatMoney(
                                 item.unit_price_amount * item.quantity,

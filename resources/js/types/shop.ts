@@ -199,6 +199,11 @@ export type VariantOptions = {
 export type CartLine = Omit<BaseCartLine, 'id'> & {
     id: number;
     purchasable: Product | ProductVariant;
+    storefront_product?: {
+        name: string;
+        slug: string | null;
+        thumbnail: string | null;
+    };
 };
 
 export type CartContext = {

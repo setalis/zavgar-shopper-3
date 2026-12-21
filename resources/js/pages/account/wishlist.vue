@@ -30,7 +30,7 @@ const { localized } = useLocalizedRoute();
     <Head :title="t('shop.wishlist.title')" />
 
     <div class="flex items-center gap-3">
-        <h1 class="font-heading text-2xl font-bold text-ink">
+        <h1 class="zd-account-title">
             {{ t('shop.wishlist.heading') }}
         </h1>
         <span
@@ -41,10 +41,7 @@ const { localized } = useLocalizedRoute();
         </span>
     </div>
 
-    <div
-        v-if="!products.data.length"
-        class="mt-12 flex flex-col items-center justify-center text-center"
-    >
+    <div v-if="!products.data.length" class="zd-account-empty">
         <Heart class="size-12 text-ink-faint" aria-hidden="true" />
         <h3 class="mt-4 text-sm font-medium text-ink">
             {{ t('shop.wishlist.empty.title') }}
@@ -60,6 +57,7 @@ const { localized } = useLocalizedRoute();
     <template v-else>
         <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
             <ProductCard
+                catalog-home
                 v-for="product in products.data"
                 :key="product.id"
                 :product="product"

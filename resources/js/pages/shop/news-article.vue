@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { Newspaper } from 'lucide-vue-next';
+import { ArrowLeft, Newspaper } from 'lucide-vue-next';
 import { computed } from 'vue';
-import Container from '@/components/shop/container.vue';
 import HreflangLinks from '@/components/shop/hreflang-links.vue';
 import NewsSidebarItem from '@/components/shop/news-sidebar-item.vue';
 import PageHead from '@/components/shop/page-head.vue';
@@ -45,23 +44,30 @@ const publishedAt = computed<string>(() => {
 <template>
     <Head :title="article.seo_title || article.title">
         <HreflangLinks :links="hreflang" />
+        <meta
+            v-if="article.seo_description || article.summary"
+            head-key="description"
+            name="description"
+            :content="article.seo_description || article.summary || undefined"
+        />
     </Head>
 
     <PageHead
+        catalog-design
         :title="article.title"
         :description="article.summary ?? undefined"
         :crumbs="crumbs"
     />
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div
             :class="
                 latest.length
-                    ? 'grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]'
+                    ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]'
                     : ''
             "
         >
-            <article>
+            <article class="zd-detail-panel min-w-0 p-4 sm:p-7">
                 <time
                     v-if="publishedAt"
                     class="font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
@@ -72,17 +78,17 @@ const publishedAt = computed<string>(() => {
 
                 <div
                     v-if="article.thumbnail"
-                    class="mt-6 overflow-hidden rounded-lg bg-muted"
+                    class="mt-4 overflow-hidden rounded-xl bg-[#e7f4fc]"
                 >
                     <img
                         :src="article.thumbnail"
                         :alt="article.title"
-                        class="w-full object-cover object-center"
+                        class="mx-auto max-h-[520px] w-full object-contain"
                     />
                 </div>
                 <div
                     v-else
-                    class="mt-6 grid aspect-[16/9] place-items-center rounded-lg bg-muted"
+                    class="zd-news-art mt-4 grid aspect-[21/7] place-items-center rounded-xl text-[#04518c]"
                 >
                     <Newspaper
                         class="size-10 text-ink-faint"
@@ -98,11 +104,18 @@ const publishedAt = computed<string>(() => {
                 <p v-else class="mt-8 text-sm text-ink-mute">
                     {{ t('shop.news.no_body') }}
                 </p>
+                <Link
+                    :href="localized(shop.news.url())"
+                    class="zd-textlink mt-6"
+                    ><ArrowLeft class="size-4" aria-hidden="true" />{{
+                        t('shop.news.view_all')
+                    }}</Link
+                >
             </article>
 
             <aside
                 v-if="latest.length"
-                class="border-t border-rule pt-8 lg:sticky lg:top-24 lg:border-t-0 lg:pt-0"
+                class="zd-detail-panel p-4 lg:sticky lg:top-4"
             >
                 <div class="mb-4 flex items-end justify-between gap-3">
                     <h2 class="font-heading text-md font-bold text-ink">
@@ -125,5 +138,5 @@ const publishedAt = computed<string>(() => {
                 </div>
             </aside>
         </div>
-    </Container>
+    </div>
 </template>

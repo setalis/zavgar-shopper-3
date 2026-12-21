@@ -1,85 +1,109 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ShoppingBag, Trash2 } from 'lucide-vue-next';
+import {
+    ArrowLeft,
+    ArrowRight,
+    ShoppingBag,
+    Trash2,
+    Truck,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import Container from '@/components/shop/container.vue';
+import InputError from '@/components/input-error.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import QtyStepper from '@/components/shop/qty-stepper.vue';
-import TrustBadges from '@/components/shop/trust-badges.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useCart } from '@/composables/useCart';
-import { useShop } from '@/composables/useShop';
+import { deliveryInfo } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
+import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
 import { formatMoney } from '@/lib/format';
 import { home } from '@/routes';
 import * as shop from '@/routes/shop';
 import * as checkout from '@/routes/shop/checkout';
-import type { Cart, CartContext, Product } from '@/types/shop';
+import type { Cart, CartContext, CartLine } from '@/types/shop';
 
-defineProps<{
+const props = defineProps<{
     cart: Cart | null;
     cartContext: CartContext | null;
 }>();
-
 const page = usePage();
 const { currency } = useShop();
 const cartActions = useCart();
 const { t } = useTrans();
 const { localized } = useLocalizedRoute();
 
-/**
- * Promotion codes are applied during checkout, so the cart field mirrors the
- * template's affordance without submitting anywhere.
- */
-const promoCode = ref<string>('');
-
+const pending = ref(false);
+const errors = computed(
+    () => page.props.errors as { cart?: string; quantity?: string } | undefined,
+);
 const crumbs = computed(() => [
     { label: t('shop.nav.home'), href: localized(home.url()) },
     { label: t('shop.cart.heading') },
 ]);
 
-function productSlug(
-    purchasable: Cart['lines'][number]['purchasable'],
-): string | null {
-    if ('slug' in purchasable && typeof purchasable.slug === 'string') {
-        return purchasable.slug;
-    }
-
-    if ('product' in purchasable) {
-        const parent = (purchasable as { product?: Product }).product;
-
-        return parent?.slug ?? null;
-    }
-
-    return null;
-}
-
-function lineName(purchasable: Cart['lines'][number]['purchasable']): string {
-    return (purchasable as { name?: string }).name ?? '';
-}
-
 type BundleContent = { name: string; variant: string | null; quantity: number };
 
-function bundleContents(
-    purchasable: Cart['lines'][number]['purchasable'],
-): BundleContent[] {
-    return (
-        (purchasable as { bundle_contents?: BundleContent[] })
-            .bundle_contents ?? []
-    );
+const lines = computed(() =>
+    (props.cart?.lines ?? []).map((line) => {
+        const item = line.purchasable;
+        const parent = line.storefront_product;
+        const slug =
+            parent?.slug ??
+            ('slug' in item && typeof item.slug === 'string'
+                ? item.slug
+                : null);
+
+        return {
+            ...line,
+            title: parent?.name || item.name,
+            variant:
+                parent?.name && item.name !== parent.name ? item.name : null,
+            sku: item.sku,
+            url: slug ? localized(shop.product.url({ product: slug })) : null,
+            image:
+                item.thumbnail ??
+                item.images?.[0]?.url ??
+                parent?.thumbnail ??
+                null,
+            bundle:
+                (item as { bundle_contents?: BundleContent[] })
+                    .bundle_contents ?? [],
+        };
+    }),
+);
+
+function finish(): void {
+    pending.value = false;
 }
 
-function purchasableImage(
-    purchasable: Cart['lines'][number]['purchasable'],
-): string | null {
-    return purchasable.thumbnail ?? purchasable.images?.[0]?.url ?? null;
+function changeQuantity(line: CartLine, quantity: number): void {
+    if (
+        pending.value ||
+        quantity === line.quantity ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 10
+    ) {
+        return;
+    }
+
+    pending.value = true;
+    cartActions.update(line.id, quantity, finish);
+}
+
+function removeLine(id: number): void {
+    if (pending.value) {
+        return;
+    }
+
+    pending.value = true;
+    cartActions.remove(id, finish);
 }
 
 function confirmClear(): void {
-    if (window.confirm(t('shop.cart.clear_confirm'))) {
-        cartActions.clear();
+    if (!pending.value && window.confirm(t('shop.cart.clear_confirm'))) {
+        pending.value = true;
+        cartActions.clear(finish);
     }
 }
 </script>
@@ -87,127 +111,149 @@ function confirmClear(): void {
 <template>
     <Head :title="t('shop.cart.title')" />
 
-    <PageHead :title="t('shop.cart.heading')" :crumbs="crumbs" />
+    <PageHead catalog-design :title="t('shop.cart.heading')" :crumbs="crumbs">
+        <p v-if="lines.length" class="mt-2 text-sm text-[#50677c]">
+            {{ t('shop.design.cart.lines', { count: lines.length }) }}
+        </p>
+    </PageHead>
 
-    <Container class="py-10 md:py-14">
-        <div
-            v-if="!cart || !cart.lines.length"
-            class="flex flex-col items-center justify-center rounded-lg border border-rule bg-paper py-20 text-center"
+    <div class="zd-wrap py-5 sm:py-7">
+        <InputError
+            v-if="errors?.cart || errors?.quantity"
+            :message="errors.cart || errors.quantity"
+            role="alert"
+            class="mb-4 rounded-lg border border-rose/20 bg-white p-4"
+        />
+        <section
+            v-if="!lines.length"
+            class="zd-detail-panel grid justify-items-center gap-3 px-5 py-14 text-center sm:py-20"
         >
-            <ShoppingBag class="size-12 text-ink-faint" aria-hidden="true" />
-            <h2 class="mt-4 font-heading text-lg font-bold text-ink">
+            <div
+                class="grid size-16 place-items-center rounded-[14px] bg-[#e7f4fc] text-[#04518c]"
+            >
+                <ShoppingBag class="size-8" aria-hidden="true" />
+            </div>
+            <h2 class="text-xl font-extrabold">
                 {{ t('shop.cart.empty.title') }}
             </h2>
-            <p class="mt-1 text-sm text-ink-mute">
-                {{ t('shop.cart.empty.subtitle') }}
-            </p>
-            <Button as-child class="mt-6">
-                <Link :href="localized(shop.index.url())">
-                    {{ t('shop.cart.continue_shopping') }}
-                </Link>
-            </Button>
-        </div>
+            <p class="zd-subtitle">{{ t('shop.cart.empty.subtitle') }}</p>
+            <Link
+                :href="localized(shop.index.url())"
+                class="zd-btn zd-yellow mt-2"
+                >{{ t('shop.cart.continue_shopping') }}
+                <ArrowRight class="size-4" aria-hidden="true"
+            /></Link>
+        </section>
 
-        <div v-else class="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-            <div>
+        <div
+            v-else
+            class="grid items-start gap-4 pb-7 lg:grid-cols-[minmax(0,1fr)_minmax(290px,360px)] lg:gap-6"
+            :aria-busy="pending"
+        >
+            <div class="min-w-0">
                 <ul
-                    role="list"
-                    class="overflow-hidden rounded-lg border border-rule bg-paper"
+                    class="zd-detail-panel divide-y divide-[#d9e5ee] overflow-hidden"
+                    :aria-label="t('shop.cart.heading')"
                 >
                     <li
-                        v-for="(line, index) in cart.lines"
+                        v-for="line in lines"
                         :key="line.id"
-                        :class="[
-                            'grid grid-cols-[80px_1fr] items-center gap-4 p-5 sm:grid-cols-[80px_1fr_auto_auto_auto]',
-                            index > 0 && 'border-t border-rule',
-                        ]"
+                        :data-line-id="line.id"
+                        class="zd-cart-line"
                     >
-                        <div
-                            class="size-20 shrink-0 overflow-hidden rounded-sm bg-muted"
-                        >
+                        <div class="zd-cart-picture">
                             <img
-                                v-if="purchasableImage(line.purchasable)"
-                                :src="purchasableImage(line.purchasable)!"
-                                :alt="lineName(line.purchasable)"
-                                class="size-full object-cover object-center"
+                                v-if="line.image"
+                                :src="line.image"
+                                :alt="line.title"
+                                class="absolute inset-0 size-full object-contain p-2"
+                            />
+                            <ShoppingBag
+                                v-else
+                                class="size-6 text-[#86adc9]"
+                                aria-hidden="true"
                             />
                         </div>
-
-                        <div class="min-w-0">
-                            <h3
-                                class="font-heading text-sm leading-tight font-semibold text-ink"
+                        <div class="zd-cart-name min-w-0">
+                            <h2
+                                class="leading-tight font-bold break-words sm:text-[15px]"
                             >
                                 <Link
-                                    v-if="productSlug(line.purchasable)"
-                                    :href="
-                                        localized(
-                                            shop.product.url({
-                                                product: productSlug(
-                                                    line.purchasable,
-                                                ) as string,
-                                            }),
-                                        )
-                                    "
-                                    class="transition hover:text-brand"
+                                    v-if="line.url"
+                                    :href="line.url"
+                                    class="hover:text-[#04518c]"
+                                    >{{ line.title }}</Link
                                 >
-                                    {{ lineName(line.purchasable) }}
-                                </Link>
-                                <template v-else>
-                                    {{ lineName(line.purchasable) }}
-                                </template>
-                            </h3>
-                            <p class="mt-1 font-mono text-xs text-ink-mute">
+                                <template v-else>{{ line.title }}</template>
+                            </h2>
+                            <p
+                                v-if="line.variant || line.sku"
+                                class="mt-1 text-xs text-[#50677c]"
+                            >
                                 {{
-                                    formatMoney(
-                                        line.unit_price_amount,
-                                        currency,
-                                    )
+                                    [line.variant, line.sku]
+                                        .filter(Boolean)
+                                        .join(' · ')
+                                }}
+                            </p>
+                            <p class="mt-1 text-xs text-[#50677c]">
+                                {{
+                                    t('shop.design.cart.unit', {
+                                        price: formatMoney(
+                                            line.unit_price_amount,
+                                            currency,
+                                        ),
+                                    })
                                 }}
                             </p>
                             <ul
-                                v-if="bundleContents(line.purchasable).length"
-                                class="mt-2 space-y-0.5 text-xs text-ink-mute"
+                                v-if="line.bundle.length"
+                                class="mt-2 space-y-1 text-xs text-[#50677c]"
                                 :aria-label="t('shop.product.bundle.contents')"
                             >
                                 <li
-                                    v-for="(
-                                        content, contentIndex
-                                    ) in bundleContents(line.purchasable)"
-                                    :key="contentIndex"
+                                    v-for="(item, index) in line.bundle"
+                                    :key="index"
                                 >
-                                    {{ content.quantity }} &times;
-                                    {{ content.name
-                                    }}<template v-if="content.variant">
-                                        / {{ content.variant }}</template
+                                    {{ item.quantity }} × {{ item.name
+                                    }}<template v-if="item.variant">
+                                        / {{ item.variant }}</template
                                     >
                                 </li>
                             </ul>
                         </div>
-
                         <QtyStepper
                             :model-value="line.quantity"
-                            class="col-start-2 sm:col-start-auto"
+                            :max="10"
+                            :disabled="pending"
+                            class="zd-cart-qty"
                             @update:model-value="
-                                (value) => cartActions.update(line.id, value)
+                                (value) => changeQuantity(line, value)
                             "
                         />
-
                         <p
-                            class="col-start-2 font-heading text-md font-bold text-ink sm:col-start-auto sm:text-right"
+                            class="zd-cart-amount text-sm font-extrabold sm:text-base"
                         >
                             {{
                                 formatMoney(
-                                    line.unit_price_amount * line.quantity,
+                                    cartContext?.lineSubtotals?.[line.id] ??
+                                        line.unit_price_amount * line.quantity,
                                     currency,
                                 )
                             }}
                         </p>
-
                         <button
                             type="button"
-                            class="col-start-2 grid size-9 place-items-center justify-self-start rounded-full text-ink-faint transition hover:bg-rose/10 hover:text-rose sm:col-start-auto sm:justify-self-auto"
-                            :aria-label="t('shop.cart.remove')"
-                            @click="cartActions.remove(line.id)"
+                            :disabled="pending"
+                            class="zd-cart-remove grid size-9 place-items-center rounded-lg text-[#50677c] hover:bg-rose/10 hover:text-rose disabled:opacity-50"
+                            :aria-label="
+                                t('shop.design.cart.remove', {
+                                    name: [line.title, line.variant]
+                                        .filter(Boolean)
+                                        .join(', '),
+                                })
+                            "
+                            @click="removeLine(line.id)"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
                         </button>
@@ -215,116 +261,109 @@ function confirmClear(): void {
                 </ul>
 
                 <div
-                    class="mt-4 flex flex-wrap items-center justify-between gap-3"
+                    class="mt-4 flex flex-wrap items-center justify-between gap-3 px-1"
                 >
                     <Link
                         :href="localized(shop.index.url())"
-                        class="text-sm text-ink-mute transition hover:text-brand"
+                        class="zd-textlink"
+                        ><ArrowLeft class="size-4" aria-hidden="true" />{{
+                            t('shop.cart.continue_shopping')
+                        }}</Link
                     >
-                        {{ t('shop.cart.continue_shopping_back') }}
-                    </Link>
                     <button
                         type="button"
-                        class="text-sm text-destructive transition hover:opacity-80"
+                        :disabled="pending"
+                        class="text-sm font-semibold text-destructive disabled:opacity-50"
                         @click="confirmClear"
                     >
                         {{ t('shop.cart.clear') }}
                     </button>
                 </div>
-
-                <form
-                    class="mt-7 rounded-lg border border-rule bg-paper p-5"
-                    @submit.prevent
-                >
-                    <label
-                        for="cart-promo"
-                        class="mb-3 block font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
-                    >
-                        {{ t('shop.cart.promo.label') }}
-                    </label>
-                    <div class="flex flex-wrap gap-2">
-                        <Input
-                            id="cart-promo"
-                            v-model="promoCode"
-                            class="max-w-64 flex-1 rounded-sm"
-                            :placeholder="t('shop.cart.promo.placeholder')"
-                        />
-                        <Button type="submit" variant="outline">
-                            {{ t('shop.cart.promo.apply') }}
-                        </Button>
-                    </div>
-                    <p class="mt-2 text-xs text-ink-mute">
-                        {{ t('shop.cart.promo.hint') }}
-                    </p>
-                </form>
             </div>
 
-            <div
-                class="self-start lg:sticky"
-                :style="{ top: 'calc(var(--header-h) + var(--nav-h) + 1rem)' }"
+            <aside
+                class="zd-detail-panel p-4 sm:p-6 lg:sticky lg:top-4"
+                aria-labelledby="basket-total"
             >
-                <div class="rounded-lg border border-rule bg-paper p-6">
-                    <h2 class="text-lg">
-                        {{ t('shop.cart.order_summary') }}
-                    </h2>
-
-                    <dl class="mt-6 space-y-3 text-sm text-ink-mute">
-                        <div
-                            class="flex items-center justify-between border-b border-rule pb-3"
-                        >
-                            <dt>{{ t('shop.cart.delivery') }}</dt>
-                            <dd>{{ t('shop.cart.delivery_calculated') }}</dd>
-                        </div>
-
-                        <div
-                            v-if="cartContext && cartContext.discountTotal > 0"
-                            class="flex items-center justify-between border-b border-rule pb-3"
-                        >
-                            <dt>{{ t('shop.cart.discount') }}</dt>
-                            <dd class="font-semibold text-emerald">
-                                −{{
-                                    formatMoney(
-                                        cartContext.discountTotal,
-                                        currency,
-                                    )
-                                }}
-                            </dd>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-1">
-                            <dt class="font-heading text-md font-bold text-ink">
-                                {{ t('shop.cart.subtotal') }}
-                            </dt>
-                            <dd
-                                class="font-heading text-xl font-extrabold text-ink"
-                            >
-                                {{
-                                    formatMoney(
-                                        cartContext?.subtotal ?? 0,
-                                        currency,
-                                    )
-                                }}
-                            </dd>
-                        </div>
-                    </dl>
-
-                    <Button as-child block size="lg" class="mt-6">
-                        <Link :href="localized(checkout.index.url())">
-                            {{
-                                page.props.auth.user
-                                    ? t('shop.cart.proceed_checkout')
-                                    : t('shop.cart.sign_in_checkout')
+                <h2 id="basket-total" class="text-xl font-extrabold">
+                    {{ t('shop.cart.order_summary') }}
+                </h2>
+                <dl
+                    v-if="cartContext"
+                    class="mt-4 grid gap-3 text-sm text-[#50677c]"
+                >
+                    <div class="flex justify-between gap-2">
+                        <dt>{{ t('shop.cart.subtotal') }}</dt>
+                        <dd class="font-semibold text-[#102a44]">
+                            {{ formatMoney(cartContext.subtotal, currency) }}
+                        </dd>
+                    </div>
+                    <div
+                        v-if="cartContext.discountTotal > 0"
+                        class="flex justify-between gap-2"
+                    >
+                        <dt>{{ t('shop.cart.discount') }}</dt>
+                        <dd class="font-semibold text-emerald-700">
+                            −{{
+                                formatMoney(cartContext.discountTotal, currency)
                             }}
-                        </Link>
-                    </Button>
-                </div>
-            </div>
+                        </dd>
+                    </div>
+                    <div
+                        v-if="
+                            cartContext.taxTotal > 0 &&
+                            !cartContext.taxInclusive
+                        "
+                        class="flex justify-between gap-2"
+                    >
+                        <dt>{{ t('shop.cart.tax') }}</dt>
+                        <dd class="font-semibold text-[#102a44]">
+                            {{ formatMoney(cartContext.taxTotal, currency) }}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt>{{ t('shop.cart.delivery') }}</dt>
+                        <dd class="max-w-[64%] text-right">
+                            {{
+                                cartContext.shippingTotal > 0
+                                    ? formatMoney(
+                                          cartContext.shippingTotal,
+                                          currency,
+                                      )
+                                    : t('shop.cart.delivery_calculated')
+                            }}
+                        </dd>
+                    </div>
+                    <div
+                        class="flex justify-between gap-2 border-t border-[#d9e5ee] pt-3 text-base font-extrabold text-[#102a44]"
+                    >
+                        <dt>{{ t('shop.design.cart.total') }}</dt>
+                        <dd aria-live="polite">
+                            {{ formatMoney(cartContext.total, currency) }}
+                        </dd>
+                    </div>
+                </dl>
+                <Link
+                    v-if="!pending"
+                    :href="localized(checkout.index.url())"
+                    class="zd-btn zd-yellow mt-5 w-full"
+                    >{{ t('shop.cart.proceed_checkout') }}
+                    <ArrowRight class="size-4 shrink-0" aria-hidden="true"
+                /></Link>
+                <button
+                    v-else
+                    type="button"
+                    disabled
+                    class="zd-btn zd-yellow mt-5 w-full opacity-50"
+                >
+                    {{ t('shop.cart.proceed_checkout') }}
+                </button>
+                <a :href="deliveryInfo" class="zd-textlink mt-4"
+                    ><Truck class="size-4" aria-hidden="true" />{{
+                        t('shop.design.service.delivery.title')
+                    }}</a
+                >
+            </aside>
         </div>
-    </Container>
-
-    <section class="border-t border-rule bg-muted py-10 md:py-14">
-        <Container>
-            <TrustBadges />
-        </Container>
-    </section>
+    </div>
 </template>

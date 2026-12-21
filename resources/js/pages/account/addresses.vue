@@ -141,7 +141,7 @@ function setDefaultBilling(address: Address): void {
     <Head :title="t('account.addresses.title')" />
 
     <div>
-        <h1 class="font-heading text-2xl font-bold text-ink">
+        <h1 class="zd-account-title">
             {{ t('account.addresses.heading') }}
         </h1>
         <p class="mt-1 text-sm text-ink-mute">
@@ -153,7 +153,7 @@ function setDefaultBilling(address: Address): void {
         <Button
             type="button"
             variant="outline"
-            class="w-full sm:w-auto"
+            class="zd-btn zd-yellow w-full sm:w-auto"
             @click="startCreate"
             >{{ t('account.addresses.add') }}</Button
         >
@@ -165,7 +165,7 @@ function setDefaultBilling(address: Address): void {
             <Card
                 v-for="address in addresses"
                 :key="address.id"
-                class="flex flex-col justify-between"
+                class="flex flex-col justify-between border-[#d9e5ee] bg-[#f8fbff]"
             >
                 <div class="flex flex-col gap-4">
                     <div class="flex items-start justify-between gap-2">

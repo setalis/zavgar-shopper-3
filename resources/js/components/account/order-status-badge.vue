@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useTrans } from '@/composables/useTrans';
 import type { OrderStatus, PaymentStatus, ShippingStatus } from '@/types/shop';
 
 type StatusType = 'order' | 'payment' | 'shipping';
@@ -31,13 +32,14 @@ const classes = computed<string>(
     () => colorMap[props.status] ?? 'bg-muted text-ink-soft',
 );
 
-const label = computed<string>(() =>
-    props.status
-        .toString()
-        .split('_')
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' '),
-);
+const { t } = useTrans();
+
+const label = computed(() => {
+    const key = 'shop.design.status.' + props.status;
+    const translated = t(key);
+
+    return translated === key ? props.status.replaceAll('_', ' ') : translated;
+});
 </script>
 
 <template>

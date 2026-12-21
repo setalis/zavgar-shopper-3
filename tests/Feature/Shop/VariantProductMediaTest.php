@@ -248,6 +248,9 @@ test('cart line uses the first gallery image when a variant has no thumbnail', f
         ->assertInertia(fn ($page) => $page
             ->component('shop/cart')
             ->has('cart.lines', 1)
+            ->where('cart.lines.0.storefront_product.name', 'Cart gallery variant')
+            ->where('cart.lines.0.storefront_product.slug', 'cart-gallery-variant')
+            ->where('cart.lines.0.purchasable.name', 'Green')
             ->where('cart.lines.0.purchasable.thumbnail', fn ($url): bool => is_string($url) && str_contains($url, 'cart-variant-gallery'))
         );
 });

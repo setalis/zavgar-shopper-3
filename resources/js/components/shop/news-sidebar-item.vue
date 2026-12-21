@@ -4,7 +4,7 @@ import { Newspaper } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { formatLocale } from '@/lib/format';
-import * as shop from '@/routes/shop';
+import { show as articleShow } from '@/routes/shop/news';
 import type { NewsArticle } from '@/types/shop';
 
 const props = defineProps<{
@@ -15,7 +15,7 @@ const page = usePage();
 const { localized } = useLocalizedRoute();
 
 const href = computed<string>(() =>
-    localized(shop.news.show.url({ article: props.article.slug })),
+    localized(articleShow.url({ article: props.article.slug })),
 );
 
 const publishedAt = computed<string>(() => {
@@ -33,9 +33,9 @@ const publishedAt = computed<string>(() => {
 <template>
     <Link
         :href="href"
-        class="group flex gap-3 rounded-lg p-1.5 transition duration-200 ease-brand hover:bg-brand-soft"
+        class="group flex gap-3 rounded-[10px] p-2 transition duration-200 ease-brand hover:bg-brand-soft"
     >
-        <div class="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
+        <div class="size-14 shrink-0 overflow-hidden rounded-md bg-[#e7f4fc]">
             <img
                 v-if="article.thumbnail"
                 :src="article.thumbnail"

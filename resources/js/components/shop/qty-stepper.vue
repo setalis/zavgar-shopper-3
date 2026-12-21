@@ -37,15 +37,22 @@ const stepperButtonClass =
         <div
             class="inline-flex items-center gap-1 rounded-full border border-rule-strong bg-paper p-1"
         >
-            <NumberFieldDecrement :class="stepperButtonClass">
+            <NumberFieldDecrement
+                :class="stepperButtonClass"
+                :aria-label="t('shop.cart.decrease')"
+            >
                 <Minus class="size-4" aria-hidden="true" />
             </NumberFieldDecrement>
 
             <NumberFieldInput
+                :aria-label="t('shop.product.quantity')"
                 class="h-9 w-10 rounded-none border-0 bg-transparent p-0 text-center font-heading text-sm font-bold text-ink shadow-none focus-visible:border-0 focus-visible:ring-0"
             />
 
-            <NumberFieldIncrement :class="stepperButtonClass">
+            <NumberFieldIncrement
+                :class="stepperButtonClass"
+                :aria-label="t('shop.cart.increase')"
+            >
                 <Plus class="size-4" aria-hidden="true" />
             </NumberFieldIncrement>
         </div>

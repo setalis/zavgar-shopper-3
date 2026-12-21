@@ -38,6 +38,23 @@ final class CartController extends Controller
         $cart?->load(['lines.purchasable.media']);
         $localizeCatalog->cart($cart);
 
+        $cart?->lines->loadMorph('purchasable', [ProductVariant::class => ['product.media', 'product.translations']]);
+
+        foreach ($cart?->lines ?? [] as $line) {
+            $variant = $line->purchasable;
+            $parent = $variant instanceof ProductVariant ? $variant->product : null;
+
+            if ($parent instanceof Product) {
+                $parent->localizeForStorefront();
+                $line->setAttribute('storefront_product', [
+                    'name' => $parent->name,
+                    'slug' => $parent->isPublished() ? $parent->slug : null,
+                    'thumbnail' => $parent->thumbnail,
+                ]);
+                $variant->unsetRelation('product');
+            }
+        }
+
         $cart?->lines
             ->filter(fn (CartLine $line): bool => $line->purchasable instanceof Product && $line->purchasable->isBundle())
             ->each(fn (CartLine $line) => $line->purchasable->setAttribute(
