@@ -171,7 +171,7 @@ function productHref(slug: string): string {
             type="submit"
             :class="
                 catalogHome
-                    ? 'zd-btn zd-yellow mr-1 min-h-9 px-3 text-xs'
+                    ? 'zd-btn zd-yellow mr-1 min-h-8 px-3 text-xs'
                     : 'absolute top-1/2 right-[5px] grid size-[42px] -translate-y-1/2 place-items-center rounded-full bg-primary text-paper transition hover:bg-brand-deep'
             "
             :aria-label="t('shop.nav.search')"

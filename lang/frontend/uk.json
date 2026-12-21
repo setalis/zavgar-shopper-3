@@ -726,5 +726,6 @@
     "shop.design.status.partially_delivered": "Частково доставлено",
     "shop.design.status.delivered": "Доставлено",
     "shop.design.status.partially_returned": "Частково повернено",
-    "shop.design.status.returned": "Повернено"
+    "shop.design.status.returned": "Повернено",
+    "shop.design.header.view_catalog": "Перейти до каталогу"
 }

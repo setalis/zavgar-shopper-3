@@ -36,7 +36,12 @@ const header = useTemplateRef<InstanceType<typeof CatalogHeader>>('header');
             class="sr-only rounded-md bg-ink px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-100"
             >{{ t('shop.nav.skip_to_content') }}</a
         >
-        <CatalogHeader ref="header" @open-menu="drawerOpen = true" />
+        <CatalogHeader
+            ref="header"
+            :mobile-menu-open="drawerOpen"
+            @open-menu="drawerOpen = true"
+            @close-menu="drawerOpen = false"
+        />
         <StoreMobileDrawer v-model:open="drawerOpen" />
 
         <main id="main" class="min-w-0 flex-1"><slot /></main>

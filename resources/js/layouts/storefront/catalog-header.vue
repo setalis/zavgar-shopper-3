@@ -1,23 +1,68 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import { onClickOutside, useMediaQuery } from '@vueuse/core';
 import {
+    ChevronDown,
     Headphones,
     Heart,
     LayoutGrid,
     ShoppingBag,
     UserRound,
 } from 'lucide-vue-next';
-import { computed, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import HeaderSearch from '@/components/shop/header-search.vue';
 import LocaleSwitcher from '@/components/shop/locale-switcher.vue';
 import { businessInfo, deliveryInfo } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
+import CatalogMegaMenu from '@/layouts/storefront/catalog-mega-menu.vue';
 import { dashboard, home, login } from '@/routes';
 import * as shop from '@/routes/shop';
 
-defineEmits<{ openMenu: [] }>();
+const props = defineProps<{ mobileMenuOpen?: boolean }>();
+const emit = defineEmits<{ openMenu: []; closeMenu: [] }>();
+const desktop = useMediaQuery('(min-width: 1024px)');
+const megaOpen = ref(false);
+const megaRoot = useTemplateRef<HTMLElement>('megaRoot');
+const megaTrigger = useTemplateRef<HTMLButtonElement>('megaTrigger');
+
+function toggleMenu(): void {
+    if (desktop.value) {
+        megaOpen.value = !megaOpen.value;
+    } else {
+        emit('openMenu');
+    }
+}
+
+function closeMega(returnFocus = false): void {
+    if (!megaOpen.value) {
+        return;
+    }
+
+    megaOpen.value = false;
+
+    if (returnFocus) {
+        megaTrigger.value?.focus();
+    }
+}
+
+function handleFocusOut(event: FocusEvent): void {
+    const target = event.relatedTarget;
+
+    if (target instanceof Node && !megaRoot.value?.contains(target)) {
+        closeMega();
+    }
+}
+
+onClickOutside(megaRoot, () => closeMega());
+watch(desktop, (value) => {
+    closeMega();
+
+    if (value) {
+        emit('closeMenu');
+    }
+});
 const search = useTemplateRef<InstanceType<typeof HeaderSearch>>('search');
 defineExpose({
     focusSearch: () => {
@@ -27,6 +72,10 @@ defineExpose({
 });
 
 const page = usePage();
+watch(
+    () => page.url,
+    () => closeMega(),
+);
 const { localized } = useLocalizedRoute();
 const { t } = useTrans();
 const { cartCount, wishlistCount } = useShop();
@@ -67,24 +116,48 @@ const accountUrl = computed(() =>
         <div
             class="zd-wrap flex min-h-[4rem] flex-wrap items-center gap-2 py-2 sm:min-h-[85px] sm:flex-nowrap sm:gap-3 xl:gap-[18px]"
         >
-            <Link :href="localized(home.url())" class="shrink-0">
+            <Link :href="localized(home.url())" class="zd-header-brand">
                 <img
-                    :src="
-                        page.props.shop?.logo ||
-                        '/images/storefront/zavgar.webp'
-                    "
-                    :alt="page.props.name"
-                    class="h-10 w-[87px] object-contain mix-blend-multiply sm:h-14 sm:w-[110px] xl:w-[142px]"
+                    v-if="page.props.shop?.logo"
+                    :src="page.props.shop.logo"
+                    alt=""
+                    class="zd-header-logo"
                 />
+                <span v-else class="zd-header-emblem" aria-hidden="true">
+                    <img src="/images/storefront/zavgar.webp" alt="" />
+                </span>
+                <span>ЗАВГАР</span>
             </Link>
-            <button
-                type="button"
-                class="zd-btn zd-blue max-sm:min-h-9 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
-                @click="$emit('openMenu')"
+            <div
+                ref="megaRoot"
+                class="shrink-0"
+                @focusout="handleFocusOut"
+                @keydown.esc="closeMega(true)"
             >
-                <LayoutGrid class="size-4" aria-hidden="true" />
-                {{ t('shop.design.header.catalog') }}
-            </button>
+                <button
+                    ref="megaTrigger"
+                    type="button"
+                    class="zd-btn zd-blue max-sm:min-h-9 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
+                    :aria-expanded="
+                        desktop ? megaOpen : Boolean(props.mobileMenuOpen)
+                    "
+                    :aria-controls="desktop ? 'catalog-mega-menu' : undefined"
+                    :aria-haspopup="desktop ? undefined : 'dialog'"
+                    @click="toggleMenu"
+                >
+                    <LayoutGrid class="size-4" aria-hidden="true" />
+                    {{ t('shop.design.header.catalog') }}
+                    <ChevronDown
+                        class="hidden size-4 transition-transform lg:block"
+                        :class="{ 'rotate-180': megaOpen }"
+                        aria-hidden="true"
+                    />
+                </button>
+                <CatalogMegaMenu
+                    v-show="desktop && megaOpen"
+                    @close-menu="closeMega()"
+                />
+            </div>
             <HeaderSearch ref="search" catalog-home />
             <div
                 class="zd-actions ml-auto flex shrink-0 items-center gap-3 text-[#284b6b] xl:gap-4"

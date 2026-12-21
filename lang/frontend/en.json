@@ -726,5 +726,6 @@
     "shop.design.status.partially_delivered": "Partially delivered",
     "shop.design.status.delivered": "Delivered",
     "shop.design.status.partially_returned": "Partially returned",
-    "shop.design.status.returned": "Returned"
+    "shop.design.status.returned": "Returned",
+    "shop.design.header.view_catalog": "View catalogue"
 }
