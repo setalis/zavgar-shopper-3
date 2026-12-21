@@ -11,8 +11,11 @@ type AddPayload = {
 export function useCart() {
     const { localized } = useLocalizedRoute();
 
-    function add(payload: AddPayload): void {
-        router.post(localized(cart.add.url()), payload, { preserveScroll: true });
+    function add(payload: AddPayload, onFinish?: () => void): void {
+        router.post(localized(cart.add.url()), payload, {
+            preserveScroll: true,
+            onFinish,
+        });
     }
 
     function update(lineId: number, quantity: number): void {

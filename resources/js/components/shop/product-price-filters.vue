@@ -22,7 +22,7 @@ const { t } = useTrans();
 const attrs = useAttrs();
 const rootClass = computed<string>(() =>
     cn(
-        'self-start rounded-lg border border-rule bg-paper p-5 lg:sticky lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto',
+        'self-start rounded-xl border border-[#d9e5ee] bg-white p-5 lg:sticky lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto',
         attrs.class as string,
     ),
 );
@@ -32,7 +32,7 @@ const rootClass = computed<string>(() =>
     <aside
         v-bind="{ ...$attrs, class: undefined }"
         :class="rootClass"
-        :style="{ top: 'calc(var(--header-h) + var(--nav-h) + 1rem)' }"
+        :style="{ top: '1rem' }"
         :aria-label="t('shop.filters.title')"
     >
         <PriceRangeFilter

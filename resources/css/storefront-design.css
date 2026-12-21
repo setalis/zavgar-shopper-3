@@ -212,11 +212,14 @@
         border-color: var(--zd-line);
     }
     .zd-product-image {
-        @apply relative h-[168px] rounded-[9px];
+        @apply relative h-[168px] overflow-hidden rounded-[9px];
         background: radial-gradient(ellipse at 50% 70%, white, #eaf4fd);
     }
-    .zd-product-image a {
-        min-height: 0;
+    .zd-product-image > a {
+        @apply absolute inset-0;
+    }
+    .zd-product-image > a > img {
+        @apply absolute inset-0;
     }
     .zd-iconbtn {
         @apply grid size-9 shrink-0 place-items-center rounded-lg bg-white text-[#04518c];
@@ -344,6 +347,81 @@
         }
         .zd-trust a:nth-child(2n) {
             border-right: 0;
+        }
+    }
+}
+
+@layer components {
+    .zd-catalog-banner {
+        @apply mt-4 rounded-[21px] border border-[#c9e5f8] px-5 py-6 sm:mt-6 sm:px-8 sm:py-9;
+        background: linear-gradient(116deg, #eef8ff 10%, #dcf0fd 60%, #c8e6f9);
+    }
+
+    .zd-catalog-toolbar {
+        @apply rounded-xl border border-[#d9e5ee] bg-white p-3;
+    }
+
+    .zd-detail-panel {
+        @apply rounded-[19px] border border-[#d9e5ee] bg-white;
+    }
+
+    .zd-detail-title {
+        @apply text-2xl leading-[1.1] font-extrabold break-words sm:text-3xl xl:text-[42px];
+        letter-spacing: -0.04em;
+    }
+
+    .zd-gallery {
+        @apply min-w-0 p-2.5 sm:p-3.5;
+    }
+
+    .zd-gallery-stage {
+        @apply relative grid aspect-square w-full min-w-0 place-items-center overflow-hidden rounded-[13px];
+        background: radial-gradient(ellipse at 48% 64%, #fff 18%, #e8f5ff 83%);
+    }
+
+    .zd-gallery-stage > img {
+        @apply absolute inset-0;
+    }
+
+    .zd-gallery-thumb {
+        @apply size-14 shrink-0 overflow-hidden rounded-lg border border-[#d9e5ee] bg-[#f4f8fc] sm:size-[74px];
+    }
+
+    .zd-gallery-thumb[aria-pressed='true'] {
+        @apply border-[#04518c] ring-1 ring-[#04518c];
+    }
+
+    .zd-variant-row {
+        @apply grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-[#d9e5ee] bg-[#f9fbfe] px-2 py-2 sm:gap-3 sm:px-3;
+    }
+
+    .zd-variant-current {
+        @apply border-[#77add1] bg-[#edf7ff];
+    }
+
+    .zd-variant-chip {
+        @apply inline-flex min-h-9 min-w-0 items-center rounded-lg bg-[#dceffa] px-2 py-1 text-xs leading-tight font-bold break-words text-[#04518c] sm:text-sm;
+    }
+
+    .zd-variant-price {
+        @apply gap-x-1.5 gap-y-0.5 text-xs;
+    }
+
+    .zd-variant-price > span:first-child {
+        @apply text-sm sm:text-base;
+    }
+
+    .zd-variant-buy {
+        @apply min-h-9 gap-1.5 px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:px-3 sm:text-xs;
+    }
+
+    @media (max-width: 370px) {
+        .zd-variant-buy svg {
+            display: none;
+        }
+        .zd-variant-row {
+            padding-inline: 0.375rem;
+            gap: 0.375rem;
         }
     }
 }

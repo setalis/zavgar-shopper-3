@@ -2,10 +2,9 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import HreflangLinks from '@/components/shop/hreflang-links.vue';
 import CategoryAttributeFilters from '@/components/shop/category-attribute-filters.vue';
 import CategoryTile from '@/components/shop/category-tile.vue';
-import Container from '@/components/shop/container.vue';
+import HreflangLinks from '@/components/shop/hreflang-links.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
@@ -32,7 +31,13 @@ import { stripHtml } from '@/lib/format';
 import { withPriceParams } from '@/lib/price-filter';
 import { home } from '@/routes';
 import * as shop from '@/routes/shop';
-import type { AttributeFilter, Category, FilterGroup, PriceRange, Product } from '@/types/shop';
+import type {
+    AttributeFilter,
+    Category,
+    FilterGroup,
+    PriceRange,
+    Product,
+} from '@/types/shop';
 
 type Paginated<T> = {
     data: T[];
@@ -76,15 +81,14 @@ const description = computed<string>(() =>
     stripHtml(props.category.description),
 );
 
-const hasSidebarFilters = computed<boolean>(
-    () =>
-        props.filterGroups.some((group) =>
-            group.parameters.some((parameter) =>
-                parameter.slug === 'price'
-                    ? props.priceRange != null
-                    : parameter.values.length > 0,
-            ),
+const hasSidebarFilters = computed<boolean>(() =>
+    props.filterGroups.some((group) =>
+        group.parameters.some((parameter) =>
+            parameter.slug === 'price'
+                ? props.priceRange != null
+                : parameter.values.length > 0,
         ),
+    ),
 );
 
 const selectedAttrs = computed<Record<string, string[]>>(
@@ -145,12 +149,13 @@ watch(sort, (value) => {
     </Head>
 
     <PageHead
+        catalog-design
         :title="category.name"
         :description="description"
         :crumbs="crumbs"
     />
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <section
             v-if="children.length"
             class="mb-10"
@@ -161,8 +166,9 @@ watch(sort, (value) => {
             >
                 {{ t('shop.category.children') }}
             </h2>
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
                 <CategoryTile
+                    catalog-design
                     v-for="child in children"
                     :key="child.id"
                     :category="child"
@@ -173,7 +179,7 @@ watch(sort, (value) => {
         <div
             :class="
                 hasSidebarFilters
-                    ? 'grid gap-10 lg:grid-cols-[260px_1fr]'
+                    ? 'grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:gap-6'
                     : undefined
             "
         >
@@ -192,7 +198,7 @@ watch(sort, (value) => {
 
             <div>
                 <div
-                    class="mb-5 flex flex-wrap items-center justify-between gap-3"
+                    class="zd-catalog-toolbar mb-4 flex flex-wrap items-center justify-between gap-3"
                 >
                     <span
                         class="font-mono text-xs tracking-[0.04em] text-ink-mute"
@@ -256,11 +262,12 @@ watch(sort, (value) => {
                     <div
                         :class="
                             hasSidebarFilters
-                                ? 'grid grid-cols-2 gap-4 lg:grid-cols-3'
-                                : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'
+                                ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-3'
+                                : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4'
                         "
                     >
                         <ProductCard
+                            catalog-home
                             v-for="product in products.data"
                             :key="product.id"
                             :product="product"
@@ -274,7 +281,7 @@ watch(sort, (value) => {
                 </template>
             </div>
         </div>
-    </Container>
+    </div>
 
     <Sheet v-if="hasSidebarFilters" v-model:open="filtersOpen">
         <SheetContent side="left" class="w-[88vw] gap-0 sm:max-w-sm">

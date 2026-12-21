@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs } from 'vue';
+import { computed, useAttrs } from 'vue';
 import PriceRangeFilter from '@/components/shop/price-range-filter.vue';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useTrans } from '@/composables/useTrans';
 import { cn } from '@/lib/utils';
 import type { Category, PriceRange } from '@/types/shop';
@@ -33,16 +31,10 @@ const { t } = useTrans();
 const attrs = useAttrs();
 const rootClass = computed<string>(() =>
     cn(
-        'self-start rounded-lg border border-rule bg-paper p-5 lg:sticky lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto',
+        'self-start rounded-xl border border-[#d9e5ee] bg-white p-5 lg:sticky lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto',
         attrs.class as string,
     ),
 );
-
-const rating = ref<string>('any');
-const availability = ref<string>('any');
-
-const ratingOptions = ['4', '3', 'any'] as const;
-const availabilityOptions = ['in_stock', 'preorder', 'any'] as const;
 
 function toggleCategory(id: number): void {
     emit('selectCategory', props.activeCategory === id ? null : id);
@@ -53,7 +45,7 @@ function toggleCategory(id: number): void {
     <aside
         v-bind="{ ...$attrs, class: undefined }"
         :class="rootClass"
-        :style="{ top: 'calc(var(--header-h) + var(--nav-h) + 1rem)' }"
+        :style="{ top: '1rem' }"
         :aria-label="t('shop.filters.title')"
     >
         <div class="border-b border-rule pb-5">
@@ -121,55 +113,6 @@ function toggleCategory(id: number): void {
                 :price-max="priceMax"
                 @change="(min, max) => emit('changePrice', min, max)"
             />
-        </div>
-
-        <div class="border-b border-rule py-5">
-            <h3
-                class="mb-3 font-heading text-sm font-bold tracking-[0.06em] text-ink uppercase"
-            >
-                {{ t('shop.filters.rating') }}
-            </h3>
-            <RadioGroup v-model="rating" class="gap-0.5">
-                <div
-                    v-for="option in ratingOptions"
-                    :key="option"
-                    class="flex items-center gap-2 py-1.5"
-                >
-                    <RadioGroupItem :id="`rating-${option}`" :value="option" />
-                    <Label
-                        :for="`rating-${option}`"
-                        class="cursor-pointer text-sm font-normal text-ink-soft"
-                    >
-                        {{ t(`shop.filters.rating_options.${option}`) }}
-                    </Label>
-                </div>
-            </RadioGroup>
-        </div>
-
-        <div class="pt-5">
-            <h3
-                class="mb-3 font-heading text-sm font-bold tracking-[0.06em] text-ink uppercase"
-            >
-                {{ t('shop.filters.availability') }}
-            </h3>
-            <RadioGroup v-model="availability" class="gap-0.5">
-                <div
-                    v-for="option in availabilityOptions"
-                    :key="option"
-                    class="flex items-center gap-2 py-1.5"
-                >
-                    <RadioGroupItem
-                        :id="`availability-${option}`"
-                        :value="option"
-                    />
-                    <Label
-                        :for="`availability-${option}`"
-                        class="cursor-pointer text-sm font-normal text-ink-soft"
-                    >
-                        {{ t(`shop.filters.availability_options.${option}`) }}
-                    </Label>
-                </div>
-            </RadioGroup>
         </div>
     </aside>
 </template>

@@ -2,7 +2,6 @@
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import CategoryTile from '@/components/shop/category-tile.vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useTrans } from '@/composables/useTrans';
@@ -26,12 +25,13 @@ const crumbs = computed(() => [
     <Head :title="t('shop.categories.title')" />
 
     <PageHead
+        catalog-design
         :title="t('shop.categories.heading')"
         :description="t('shop.categories.subtitle')"
         :crumbs="crumbs"
     />
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div
             v-if="!categories.length"
             class="flex flex-col items-center justify-center rounded-lg border border-rule bg-paper py-20 text-center"
@@ -43,13 +43,14 @@ const crumbs = computed(() => [
 
         <div
             v-else
-            class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+            class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4"
         >
             <CategoryTile
+                catalog-design
                 v-for="category in categories"
                 :key="category.id"
                 :category="category"
             />
         </div>
-    </Container>
+    </div>
 </template>

@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import ProductReviewController from '@/actions/App/Http/Controllers/Shop/ProductReviewController';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import {
     Heart,
     MessageCircle,
     RotateCcw,
     ShieldCheck,
+    ShoppingBag,
+    ImageIcon,
     Star,
     Truck,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import HreflangLinks from '@/components/shop/hreflang-links.vue';
+import ProductReviewController from '@/actions/App/Http/Controllers/Shop/ProductReviewController';
 import InputError from '@/components/input-error.vue';
 import BrandLink from '@/components/shop/brand-link.vue';
-import Container from '@/components/shop/container.vue';
+import HreflangLinks from '@/components/shop/hreflang-links.vue';
+import PriceDisplay from '@/components/shop/price-display.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import QtyStepper from '@/components/shop/qty-stepper.vue';
 import SectionHead from '@/components/shop/section-head.vue';
@@ -27,10 +29,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCart } from '@/composables/useCart';
+import { deliveryInfo } from '@/composables/useCatalogHome';
 import { useFormat } from '@/composables/useFormat';
-import { useShop } from '@/composables/useShop';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import type { HreflangLink } from '@/composables/useLocalizedRoute';
+import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
 import { useWishlist } from '@/composables/useWishlist';
 import { home, login } from '@/routes';
@@ -98,7 +101,7 @@ const { money } = useFormat();
 const selectedOptions = ref<Record<number, number>>({});
 const manualVariantId = ref<number | null>(null);
 const quantity = ref<number>(1);
-const adding = ref<boolean>(false);
+const pendingPurchase = ref<{ variantId: number | null } | null>(null);
 const manualImage = ref<string | null>(null);
 
 const hasStructuredVariants = computed<boolean>(() =>
@@ -181,11 +184,13 @@ function selectUnstructuredVariant(value: string): void {
 
 function unstructuredVariantLabel(variant: ProductVariant): string {
     const volume = Number(variant.volume_value);
+
     if (volume > 0) {
         return `${volume} ${variant.volume_unit ?? ''}`.trim();
     }
 
     const weight = Number(variant.weight_value);
+
     if (weight > 0) {
         return `${weight} ${variant.weight_unit ?? ''}`.trim();
     }
@@ -277,19 +282,147 @@ function selectOption(optionId: number, valueId: string): void {
     };
 }
 
-const displayPrice = computed<StorefrontPrice | null>(() => {
-    if (selectedVariant.value) {
-        const selected = selectedVariant.value.prices?.[0];
+function variantPrice(variant: ProductVariant): StorefrontPrice | null {
+    const price = variant.prices?.[0];
 
-        if (selected?.amount != null) {
-            return {
-                amount: selected.amount,
-                compare_amount: selected.compare_amount ?? null,
-                from: false,
-            };
+    return price?.amount != null
+        ? {
+              amount: price.amount,
+              compare_amount: price.compare_amount ?? null,
+              from: false,
+          }
+        : null;
+}
+
+function variantAvailable(variant: ProductVariant): boolean {
+    return (variant.stock ?? 0) > 0 || Boolean(variant.allow_backorder);
+}
+
+const variantsById = computed(
+    () =>
+        new Map(
+            Object.values(props.variantOptions?.variantMap ?? {}).map(
+                (variant) => [variant.id, variant],
+            ),
+        ),
+);
+
+const packagingOption = computed(() => {
+    const options = props.variantOptions;
+    const option = options?.productOptions[0];
+    const variants = props.product.variants ?? [];
+
+    if (
+        !options ||
+        !option ||
+        options.productOptions.length !== 1 ||
+        !variants.length
+    ) {
+        return null;
+    }
+
+    const slug = option.slug.toLowerCase();
+    const volumeAttribute =
+        /(?:^|[-_])(?:volume|liters?|litres?|pack(?:aging)?|capacity|obiem|obyem|ob-yem|fasovka|fasuvannia|fasuvannya)(?:$|[-_])/.test(
+            slug,
+        );
+    const volumes = option.values.every(({ value }) =>
+        /^\s*\d+(?:[.,]\d+)?\s*(?:л|мл|l|ml|ltr|litres?|liters?)\.?\s*$/iu.test(
+            value,
+        ),
+    );
+
+    if (
+        !volumeAttribute &&
+        !volumes &&
+        !variants.every((variant) => Number(variant.volume_value) > 0)
+    ) {
+        return null;
+    }
+
+    const mappingComplete = variants.every((variant) => {
+        const values = variantsById.value.get(variant.id)?.values ?? [];
+        const id = values[0];
+
+        return (
+            values.length === 1 &&
+            id !== undefined &&
+            option.values.some((value) => value.id === id) &&
+            options.variantIndex[String(id)] === variant.id
+        );
+    });
+
+    return mappingComplete ? option : null;
+});
+
+const variantRows = computed(() => {
+    if (
+        props.bundle ||
+        props.product.is_bundle ||
+        (hasStructuredVariants.value && !packagingOption.value)
+    ) {
+        return [];
+    }
+
+    const option = packagingOption.value;
+
+    return (props.product.variants ?? []).map((variant) => {
+        const valueId = variantsById.value.get(variant.id)?.values[0];
+        const label =
+            option?.values.find((value) => value.id === valueId)?.value ??
+            unstructuredVariantLabel(variant);
+
+        return {
+            variant,
+            label,
+            valueId,
+            price: variantPrice(variant),
+            available: variantAvailable(variant),
+        };
+    });
+});
+
+type VariantRow = (typeof variantRows.value)[number];
+
+function selectVariantRow(row: VariantRow): void {
+    if (packagingOption.value && row.valueId !== undefined) {
+        selectOption(packagingOption.value.id, String(row.valueId));
+    } else {
+        selectUnstructuredVariant(String(row.variant.id));
+    }
+}
+
+watch(
+    variantRows,
+    (rows) => {
+        if (rows.some((row) => row.variant.id === selectedVariantId.value)) {
+            return;
         }
 
-        return null;
+        const initial =
+            rows.find((row) => row.available && row.price) ?? rows[0];
+
+        if (initial) {
+            selectVariantRow(initial);
+        }
+    },
+    { immediate: true },
+);
+
+watch(
+    () => props.product.id,
+    () => {
+        selectedOptions.value = {};
+        manualVariantId.value = null;
+        manualImage.value = null;
+        quantity.value = 1;
+    },
+    { flush: 'sync' },
+);
+
+const displayPrice = computed<StorefrontPrice | null>(() => {
+    if (selectedVariant.value) {
+        return variantPrice(selectedVariant.value);
     }
 
     return props.product.storefront_price ?? null;
@@ -315,14 +448,37 @@ const outOfStock = computed<boolean>(() => {
         }
 
         return (props.product.variants ?? []).every(
-            (variant) =>
-                (variant.stock ?? 0) <= 0 && !variant.allow_backorder,
+            (variant) => (variant.stock ?? 0) <= 0 && !variant.allow_backorder,
         );
     }
 
     const stock = (props.product as { stock?: number }).stock ?? 0;
 
     return stock <= 0 && !props.product.allow_backorder;
+});
+
+function variantStatus(variant: ProductVariant): string {
+    if ((variant.stock ?? 0) > 0) {
+        return 'shop.product.in_stock';
+    }
+
+    return variant.allow_backorder
+        ? 'shop.filters.availability_options.preorder'
+        : 'shop.product.out_of_stock';
+}
+
+const availabilityKey = computed(() => {
+    if (selectedVariant.value) {
+        return variantStatus(selectedVariant.value);
+    }
+
+    if (outOfStock.value) {
+        return 'shop.product.out_of_stock';
+    }
+
+    return hasVariants.value
+        ? 'shop.product.choose_options'
+        : 'shop.product.in_stock';
 });
 
 const reviews = computed<ProductReview[]>(
@@ -335,6 +491,14 @@ const reviewForm = useForm<ReviewForm>({
     content: '',
     is_recommended: false,
 });
+
+const cartError = computed(
+    () => (page.props.errors as { cart?: string } | undefined)?.cart,
+);
+
+const reviewError = computed(
+    () => (reviewForm.errors as { review?: string }).review,
+);
 
 const ratingStars = computed<number[]>(() => [1, 2, 3, 4, 5]);
 
@@ -373,7 +537,7 @@ const specSource = computed<SpecSource>(
 );
 
 function formatWeight(source: SpecSource): string | null {
-    if (!source.weight_value) {
+    if (!(Number(source.weight_value) > 0)) {
         return null;
     }
 
@@ -381,7 +545,10 @@ function formatWeight(source: SpecSource): string | null {
 }
 
 function formatDimensions(source: SpecSource): string | null {
-    if (!source.width_value || !source.height_value) {
+    if (
+        !(Number(source.width_value) > 0) ||
+        !(Number(source.height_value) > 0)
+    ) {
         return null;
     }
 
@@ -389,7 +556,7 @@ function formatDimensions(source: SpecSource): string | null {
 }
 
 function formatVolume(source: SpecSource): string | null {
-    if (!source.volume_value) {
+    if (!(Number(source.volume_value) > 0)) {
         return null;
     }
 
@@ -426,22 +593,50 @@ const specs = computed(() =>
         },
         {
             label: t('shop.product.specs.availability'),
-            value: outOfStock.value
-                ? t('shop.product.out_of_stock')
-                : t('shop.product.in_stock'),
+            value: t(availabilityKey.value),
         },
     ].filter((spec) => Boolean(spec.value)),
 );
 
 const features = computed(() => [
-    { icon: Truck, key: 'free_shipping' },
-    { icon: ShieldCheck, key: 'secure_payment' },
-    { icon: RotateCcw, key: 'easy_returns' },
-    { icon: MessageCircle, key: 'support' },
+    {
+        icon: Truck,
+        label: t('shop.design.service.delivery.title'),
+        href: deliveryInfo,
+    },
+    {
+        icon: ShieldCheck,
+        label: t('shop.trust.secure_payment.title'),
+        href: deliveryInfo,
+    },
+    {
+        icon: RotateCcw,
+        label: t('shop.footer.help.returns'),
+        href: localized(shop.contact.url()),
+    },
+    {
+        icon: MessageCircle,
+        label: t('shop.design.service.help.title'),
+        href: localized(shop.contact.url()),
+    },
 ]);
 
+function submitCart(variantId: number | null, units: number): void {
+    pendingPurchase.value = { variantId };
+    cart.add(
+        {
+            product_id: props.product.id,
+            variant_id: variantId,
+            quantity: units,
+        },
+        () => {
+            pendingPurchase.value = null;
+        },
+    );
+}
+
 function addToCart(): void {
-    if (adding.value || outOfStock.value || !displayPrice.value) {
+    if (pendingPurchase.value || outOfStock.value || !displayPrice.value) {
         return;
     }
 
@@ -449,13 +644,16 @@ function addToCart(): void {
         return;
     }
 
-    adding.value = true;
-    cart.add({
-        product_id: props.product.id,
-        variant_id: selectedVariantId.value,
-        quantity: quantity.value,
-    });
-    setTimeout(() => (adding.value = false), 800);
+    submitCart(selectedVariantId.value, quantity.value);
+}
+
+function addVariantRow(row: VariantRow): void {
+    if (pendingPurchase.value || !row.available || !row.price) {
+        return;
+    }
+
+    selectVariantRow(row);
+    submitCart(row.variant.id, 1);
 }
 
 const wishlisted = computed<boolean>(() => has(props.product.id));
@@ -505,9 +703,9 @@ function submitReview(): void {
         <HreflangLinks :links="hreflang" />
     </Head>
 
-    <Container class="py-8 md:py-12">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-8">
         <nav
-            class="mb-8 flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-[0.04em] text-ink-mute"
+            class="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#50677c]"
             :aria-label="t('shop.product.breadcrumb')"
         >
             <Link
@@ -527,51 +725,53 @@ function submitReview(): void {
             <span aria-current="page" class="text-ink">{{ product.name }}</span>
         </nav>
 
-        <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-            <div
-                :class="[
-                    'grid items-start gap-4',
-                    gallery.length > 1 ? 'md:grid-cols-[80px_1fr]' : '',
-                ]"
+        <div
+            class="zd-item-grid grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6"
+        >
+            <section
+                class="zd-detail-panel zd-gallery"
+                :aria-label="t('shop.design.detail.gallery')"
             >
+                <div class="zd-gallery-stage">
+                    <img
+                        v-if="activeImage"
+                        :src="activeImage"
+                        :alt="product.name"
+                        class="size-full object-contain p-5 sm:p-8"
+                        fetchpriority="high"
+                    />
+                    <ImageIcon
+                        v-else
+                        class="size-16 text-[#86adc9]"
+                        aria-hidden="true"
+                    />
+                </div>
                 <div
                     v-if="gallery.length > 1"
-                    class="order-2 grid grid-cols-4 content-start gap-2 md:order-1 md:grid-cols-1 md:self-start"
+                    class="mt-3 flex gap-2 overflow-x-auto px-1 py-1"
                 >
                     <button
-                        v-for="url in gallery.slice(0, 5)"
+                        v-for="(url, index) in gallery"
                         :key="url"
                         type="button"
-                        :class="[
-                            'aspect-square overflow-hidden rounded-sm border bg-muted transition',
-                            activeImage === url
-                                ? 'border-brand'
-                                : 'border-rule hover:border-brand-line',
-                        ]"
-                        :aria-current="activeImage === url ? 'true' : undefined"
+                        class="zd-gallery-thumb"
+                        :aria-pressed="activeImage === url"
+                        :aria-label="
+                            t('shop.design.detail.photo', { number: index + 1 })
+                        "
                         @click="selectGalleryImage(url)"
                     >
                         <img
                             :src="url"
                             alt=""
-                            class="size-full object-cover object-center"
+                            loading="lazy"
+                            class="size-full object-contain p-1.5"
                         />
                     </button>
                 </div>
+            </section>
 
-                <div
-                    class="order-1 aspect-square w-full min-w-0 overflow-hidden rounded-xl border border-rule bg-muted md:order-2"
-                >
-                    <img
-                        v-if="activeImage"
-                        :src="activeImage"
-                        :alt="product.name"
-                        class="size-full object-cover object-center"
-                    />
-                </div>
-            </div>
-
-            <div>
+            <div class="zd-detail-panel min-w-0 p-4 sm:p-6 lg:p-7">
                 <p
                     v-if="product.brand"
                     class="mb-2 font-mono text-xs tracking-[0.08em] text-brand uppercase"
@@ -579,7 +779,7 @@ function submitReview(): void {
                     <BrandLink :brand="product.brand" />
                 </p>
 
-                <h1 class="mb-3 text-2xl leading-[1.1] md:text-3xl">
+                <h1 class="zd-detail-title mb-3">
                     {{ product.name }}
                 </h1>
 
@@ -595,6 +795,7 @@ function submitReview(): void {
                 </div>
 
                 <div
+                    v-if="!variantRows.length"
                     class="mt-5 flex flex-wrap items-baseline gap-4 border-t border-rule pt-5"
                 >
                     <template v-if="displayPrice">
@@ -642,6 +843,7 @@ function submitReview(): void {
                 </p>
 
                 <span
+                    v-if="!variantRows.length"
                     class="mb-5 inline-flex items-center gap-2 font-mono text-xs tracking-[0.04em] text-ink-mute"
                 >
                     <span
@@ -649,11 +851,7 @@ function submitReview(): void {
                         :class="outOfStock ? 'bg-rose' : 'bg-emerald'"
                         aria-hidden="true"
                     />
-                    {{
-                        outOfStock
-                            ? t('shop.product.out_of_stock')
-                            : t('shop.product.in_stock')
-                    }}
+                    {{ t(availabilityKey) }}
                 </span>
 
                 <div
@@ -748,8 +946,128 @@ function submitReview(): void {
                     </div>
                 </div>
 
+                <section
+                    v-if="variantRows.length"
+                    class="mt-5"
+                    aria-labelledby="product-variants"
+                >
+                    <div
+                        class="mb-3 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2 id="product-variants" class="text-lg font-bold">
+                            {{
+                                packagingOption ||
+                                variantRows.some(
+                                    (row) =>
+                                        Number(row.variant.volume_value) > 0,
+                                )
+                                    ? t('shop.design.detail.packaging')
+                                    : t('shop.product.choose_options')
+                            }}
+                        </h2>
+                        <button
+                            type="button"
+                            class="zd-iconbtn border border-[#d9e5ee]"
+                            :class="wishlisted ? 'text-rose' : ''"
+                            :aria-pressed="wishlisted"
+                            :aria-label="
+                                t(
+                                    wishlisted
+                                        ? 'shop.product.remove_from_wishlist'
+                                        : 'shop.product.add_to_wishlist',
+                                )
+                            "
+                            @click="toggleWishlist"
+                        >
+                            <Heart
+                                class="size-5"
+                                :fill="wishlisted ? 'currentColor' : 'none'"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </div>
+                    <ul class="grid gap-2">
+                        <li
+                            v-for="row in variantRows"
+                            :key="row.variant.id"
+                            class="zd-variant-row"
+                            :data-variant-id="row.variant.id"
+                            :class="{
+                                'zd-variant-current':
+                                    selectedVariantId === row.variant.id,
+                            }"
+                        >
+                            <button
+                                type="button"
+                                class="flex min-w-0 items-start gap-2 text-left sm:items-center"
+                                :aria-pressed="
+                                    selectedVariantId === row.variant.id
+                                "
+                                :aria-label="
+                                    t('shop.design.detail.select', {
+                                        label: row.label,
+                                    })
+                                "
+                                @click="selectVariantRow(row)"
+                            >
+                                <span class="zd-variant-chip">{{
+                                    row.label
+                                }}</span>
+                                <span
+                                    v-if="row.variant.sku"
+                                    class="hidden min-w-0 truncate text-[11px] text-[#50677c] sm:block"
+                                    >{{ row.variant.sku }}</span
+                                >
+                            </button>
+                            <div class="min-w-0">
+                                <PriceDisplay
+                                    :price="row.price"
+                                    size="sm"
+                                    class="zd-variant-price"
+                                />
+                                <p
+                                    class="mt-1 text-[10px] leading-tight"
+                                    :class="
+                                        (row.variant.stock ?? 0) > 0
+                                            ? 'text-emerald-700'
+                                            : 'text-[#50677c]'
+                                    "
+                                >
+                                    {{ t(variantStatus(row.variant)) }}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                class="zd-btn zd-yellow zd-variant-buy"
+                                :disabled="
+                                    !row.available ||
+                                    !row.price ||
+                                    pendingPurchase !== null
+                                "
+                                :aria-label="
+                                    t('shop.design.detail.add', {
+                                        label: row.label,
+                                    })
+                                "
+                                @click="addVariantRow(row)"
+                            >
+                                <ShoppingBag
+                                    class="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{
+                                    pendingPurchase?.variantId ===
+                                    row.variant.id
+                                        ? t('shop.product.adding')
+                                        : t('shop.design.detail.cart')
+                                }}
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+
                 <div
-                    v-if="hasStructuredVariants && variantOptions"
+                    v-else-if="hasStructuredVariants && variantOptions"
                     class="space-y-5"
                 >
                     <div
@@ -770,7 +1088,7 @@ function submitReview(): void {
                             class="flex-wrap justify-start gap-2"
                             :aria-label="option.name"
                             @update:model-value="
-                                (value) =>
+                                (value: unknown) =>
                                     selectOption(option.id, String(value ?? ''))
                             "
                         >
@@ -823,7 +1141,7 @@ function submitReview(): void {
                             class="flex-wrap justify-start gap-2"
                             :aria-label="t('shop.product.choose_options')"
                             @update:model-value="
-                                (value) =>
+                                (value: unknown) =>
                                     selectUnstructuredVariant(
                                         String(value ?? ''),
                                     )
@@ -846,22 +1164,25 @@ function submitReview(): void {
                     </div>
                 </div>
 
-                <div class="mt-4 flex flex-wrap items-center gap-3">
+                <div
+                    v-if="!variantRows.length"
+                    class="mt-4 flex flex-wrap items-center gap-3"
+                >
                     <QtyStepper
                         v-model="quantity"
                         :disabled="
                             outOfStock ||
                             (Boolean(selectedVariantId) && !displayPrice)
                         "
-                        :max="20"
+                        :max="10"
                     />
 
                     <Button
                         type="button"
                         size="lg"
-                        class="flex-1"
+                        class="zd-btn zd-yellow flex-1"
                         :disabled="
-                            adding ||
+                            pendingPurchase !== null ||
                             outOfStock ||
                             !displayPrice ||
                             (hasVariants && !selectedVariantId)
@@ -871,7 +1192,7 @@ function submitReview(): void {
                         {{
                             outOfStock
                                 ? t('shop.product.out_of_stock')
-                                : adding
+                                : pendingPurchase
                                   ? t('shop.product.adding')
                                   : t('shop.product.add_to_cart')
                         }}
@@ -897,12 +1218,21 @@ function submitReview(): void {
                     </Button>
                 </div>
 
+                <InputError
+                    v-if="cartError"
+                    :message="cartError"
+                    role="alert"
+                    class="mt-3"
+                />
+
                 <div
                     class="mt-10 grid gap-3 border-t border-rule pt-5 sm:grid-cols-2"
                 >
-                    <div
+                    <component
+                        :is="feature.href.startsWith('https://') ? 'a' : Link"
                         v-for="feature in features"
-                        :key="feature.key"
+                        :key="feature.label"
+                        :href="feature.href"
                         class="flex items-center gap-3 text-sm text-ink-soft"
                     >
                         <span
@@ -914,14 +1244,19 @@ function submitReview(): void {
                                 aria-hidden="true"
                             />
                         </span>
-                        {{ t(`shop.trust.${feature.key}.title`) }}
-                    </div>
+                        {{ feature.label }}
+                    </component>
                 </div>
             </div>
         </div>
 
-        <Tabs default-value="specs" class="mt-14 md:mt-20">
-            <TabsList class="w-full justify-start rounded-sm">
+        <Tabs
+            default-value="specs"
+            class="zd-detail-panel mt-8 p-3 sm:p-5 lg:mt-12"
+        >
+            <TabsList
+                class="h-auto w-full flex-wrap justify-start gap-1 rounded-lg bg-[#e7f4fc] p-1"
+            >
                 <TabsTrigger value="specs">
                     {{ t('shop.product.tabs.specs') }}
                 </TabsTrigger>
@@ -951,7 +1286,7 @@ function submitReview(): void {
                             {{ spec.label }}
                         </dt>
                         <dd
-                            v-if="spec.html"
+                            v-if="'html' in spec && spec.html"
                             class="prose prose-sm max-w-none text-sm text-ink prose-zinc"
                             v-html="spec.value"
                         />
@@ -1134,9 +1469,9 @@ function submitReview(): void {
                             <div class="flex items-center gap-2">
                                 <Checkbox
                                     id="review-recommended"
-                                    :checked="reviewForm.is_recommended"
-                                    @update:checked="
-                                        (value) =>
+                                    :model-value="reviewForm.is_recommended"
+                                    @update:model-value="
+                                        (value: boolean | 'indeterminate') =>
                                             (reviewForm.is_recommended =
                                                 value === true)
                                     "
@@ -1151,7 +1486,7 @@ function submitReview(): void {
                                 </Label>
                             </div>
 
-                            <InputError :message="reviewForm.errors.review" />
+                            <InputError :message="reviewError" />
 
                             <Button
                                 type="submit"
@@ -1237,8 +1572,9 @@ function submitReview(): void {
                     v-for="related in product.related_products"
                     :key="related.id"
                     :product="related"
+                    catalog-home
                 />
             </div>
         </section>
-    </Container>
+    </div>
 </template>

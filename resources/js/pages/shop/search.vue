@@ -2,7 +2,6 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Search as SearchIcon, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
@@ -88,7 +87,7 @@ watch(search, (value) => {
 <template>
     <Head :title="t('shop.search.title')" />
 
-    <PageHead :title="t('shop.search.heading')" :crumbs="crumbs">
+    <PageHead catalog-design :title="t('shop.search.heading')" :crumbs="crumbs">
         <div class="relative mt-6 max-w-[560px]">
             <SearchIcon
                 class="pointer-events-none absolute top-1/2 left-5 size-[18px] -translate-y-1/2 text-ink-faint"
@@ -105,7 +104,7 @@ watch(search, (value) => {
         </div>
     </PageHead>
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <p
             v-if="products === null"
             class="rounded-lg border border-rule bg-paper py-20 text-center text-sm text-ink-mute"
@@ -117,7 +116,7 @@ watch(search, (value) => {
             v-else
             :class="
                 hasPriceFilter
-                    ? 'grid gap-10 lg:grid-cols-[260px_1fr]'
+                    ? 'grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:gap-6'
                     : undefined
             "
         >
@@ -135,7 +134,7 @@ watch(search, (value) => {
             <div>
                 <div
                     v-if="products.data.length || hasPriceFilter"
-                    class="mb-5 flex flex-wrap items-center justify-between gap-3"
+                    class="zd-catalog-toolbar mb-4 flex flex-wrap items-center justify-between gap-3"
                 >
                     <p
                         v-if="products.data.length"
@@ -161,10 +160,7 @@ watch(search, (value) => {
                         class="rounded-sm lg:hidden"
                         @click="filtersOpen = true"
                     >
-                        <SlidersHorizontal
-                            class="size-4"
-                            aria-hidden="true"
-                        />
+                        <SlidersHorizontal class="size-4" aria-hidden="true" />
                         {{ t('shop.filters.title') }}
                     </Button>
                 </div>
@@ -189,11 +185,12 @@ watch(search, (value) => {
                     <div
                         :class="
                             hasPriceFilter
-                                ? 'grid grid-cols-2 gap-4 lg:grid-cols-3'
-                                : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'
+                                ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-3'
+                                : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4'
                         "
                     >
                         <ProductCard
+                            catalog-home
                             v-for="product in products.data"
                             :key="product.id"
                             :product="product"
@@ -207,7 +204,7 @@ watch(search, (value) => {
                 </template>
             </div>
         </div>
-    </Container>
+    </div>
 
     <Sheet v-if="priceRange" v-model:open="filtersOpen">
         <SheetContent side="left" class="w-[88vw] gap-0 sm:max-w-sm">

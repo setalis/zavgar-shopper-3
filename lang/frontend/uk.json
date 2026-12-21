@@ -695,5 +695,11 @@
     "shop.design.footer.tagline": "Оливи, мастила й автотовари для водіїв та бізнесу.",
     "shop.design.footer.customers": "Покупцям",
     "shop.design.footer.all_contacts": "Усі контакти",
-    "shop.design.footer.to_top": "На початок"
+    "shop.design.footer.to_top": "На початок",
+    "shop.design.detail.gallery": "Галерея товару",
+    "shop.design.detail.photo": "Фото :number",
+    "shop.design.detail.packaging": "Оберіть фасування",
+    "shop.design.detail.select": "Показати :label",
+    "shop.design.detail.add": "Додати :label у кошик",
+    "shop.design.detail.cart": "У кошик"
 }

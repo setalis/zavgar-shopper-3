@@ -2,7 +2,6 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
@@ -87,7 +86,12 @@ watch(sort, (value) => {
 <template>
     <Head :title="brand.name" />
 
-    <PageHead :title="brand.name" :description="description" :crumbs="crumbs">
+    <PageHead
+        catalog-design
+        :title="brand.name"
+        :description="description"
+        :crumbs="crumbs"
+    >
         <img
             v-if="brand.thumbnail"
             :src="brand.thumbnail"
@@ -96,11 +100,11 @@ watch(sort, (value) => {
         />
     </PageHead>
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div
             :class="
                 hasPriceFilter
-                    ? 'grid gap-10 lg:grid-cols-[260px_1fr]'
+                    ? 'grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:gap-6'
                     : undefined
             "
         >
@@ -117,7 +121,7 @@ watch(sort, (value) => {
 
             <div>
                 <div
-                    class="mb-5 flex flex-wrap items-center justify-between gap-3"
+                    class="zd-catalog-toolbar mb-4 flex flex-wrap items-center justify-between gap-3"
                 >
                     <span
                         class="font-mono text-xs tracking-[0.04em] text-ink-mute"
@@ -181,11 +185,12 @@ watch(sort, (value) => {
                     <div
                         :class="
                             hasPriceFilter
-                                ? 'grid grid-cols-2 gap-4 lg:grid-cols-3'
-                                : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'
+                                ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-3'
+                                : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4'
                         "
                     >
                         <ProductCard
+                            catalog-home
                             v-for="product in products.data"
                             :key="product.id"
                             :product="product"
@@ -199,7 +204,7 @@ watch(sort, (value) => {
                 </template>
             </div>
         </div>
-    </Container>
+    </div>
 
     <Sheet v-if="priceRange" v-model:open="filtersOpen">
         <SheetContent side="left" class="w-[88vw] gap-0 sm:max-w-sm">

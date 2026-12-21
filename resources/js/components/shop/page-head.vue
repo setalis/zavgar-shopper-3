@@ -10,6 +10,7 @@ withDefaults(
         description?: string;
         crumbs?: Crumb[];
         tone?: 'muted' | 'paper';
+        catalogDesign?: boolean;
     }>(),
     { crumbs: () => [], tone: 'muted' },
 );
@@ -18,11 +19,15 @@ withDefaults(
 <template>
     <section
         :class="[
-            'border-b border-rule py-10 md:py-14',
-            tone === 'muted' ? 'bg-muted' : 'bg-paper',
+            catalogDesign
+                ? 'zd-wrap zd-catalog-banner'
+                : [
+                      'border-b border-rule py-10 md:py-14',
+                      tone === 'muted' ? 'bg-muted' : 'bg-paper',
+                  ],
         ]"
     >
-        <Container>
+        <component :is="catalogDesign ? 'div' : Container">
             <nav
                 v-if="crumbs.length > 0"
                 class="mb-3 flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-[0.04em] text-ink-mute"
@@ -49,7 +54,9 @@ withDefaults(
                 </template>
             </nav>
 
-            <h1 class="text-2xl md:text-3xl">{{ title }}</h1>
+            <h1 :class="catalogDesign ? 'zd-title' : 'text-2xl md:text-3xl'">
+                {{ title }}
+            </h1>
 
             <p
                 v-if="description"
@@ -59,6 +66,6 @@ withDefaults(
             </p>
 
             <slot />
-        </Container>
+        </component>
     </section>
 </template>

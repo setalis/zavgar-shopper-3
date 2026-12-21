@@ -3,7 +3,6 @@ import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import HreflangLinks from '@/components/shop/hreflang-links.vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
@@ -77,9 +76,7 @@ function visit(overrides: Partial<Filters> = {}): void {
     filtersOpen.value = false;
 
     router.get(
-        localized(
-            shop.collection.url({ collection: props.collection.slug }),
-        ),
+        localized(shop.collection.url({ collection: props.collection.slug })),
         withPriceParams({ sort: next.sort }, next.price_min, next.price_max),
         { preserveState: true, preserveScroll: true, replace: true },
     );
@@ -96,16 +93,17 @@ watch(sort, (value) => {
     </Head>
 
     <PageHead
+        catalog-design
         :title="collection.name"
         :description="description"
         :crumbs="crumbs"
     />
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div
             :class="
                 hasPriceFilter
-                    ? 'grid gap-10 lg:grid-cols-[260px_1fr]'
+                    ? 'grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:gap-6'
                     : undefined
             "
         >
@@ -122,7 +120,7 @@ watch(sort, (value) => {
 
             <div>
                 <div
-                    class="mb-5 flex flex-wrap items-center justify-between gap-3"
+                    class="zd-catalog-toolbar mb-4 flex flex-wrap items-center justify-between gap-3"
                 >
                     <span
                         class="font-mono text-xs tracking-[0.04em] text-ink-mute"
@@ -138,11 +136,15 @@ watch(sort, (value) => {
                         <Select v-if="products.data.length" v-model="sort">
                             <SelectTrigger
                                 class="w-auto rounded-sm"
-                                :aria-label="t('shop.collection_page.sort_aria')"
+                                :aria-label="
+                                    t('shop.collection_page.sort_aria')
+                                "
                             >
                                 <SelectValue
                                     :placeholder="
-                                        t('shop.collection_page.sort_placeholder')
+                                        t(
+                                            'shop.collection_page.sort_placeholder',
+                                        )
                                     "
                                 />
                             </SelectTrigger>
@@ -186,11 +188,12 @@ watch(sort, (value) => {
                     <div
                         :class="
                             hasPriceFilter
-                                ? 'grid grid-cols-2 gap-4 lg:grid-cols-3'
-                                : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'
+                                ? 'grid grid-cols-2 gap-2.5 sm:grid-cols-3'
+                                : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4'
                         "
                     >
                         <ProductCard
+                            catalog-home
                             v-for="product in products.data"
                             :key="product.id"
                             :product="product"
@@ -204,7 +207,7 @@ watch(sort, (value) => {
                 </template>
             </div>
         </div>
-    </Container>
+    </div>
 
     <Sheet v-if="priceRange" v-model:open="filtersOpen">
         <SheetContent side="left" class="w-[88vw] gap-0 sm:max-w-sm">

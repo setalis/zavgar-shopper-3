@@ -695,5 +695,11 @@
     "shop.design.footer.tagline": "Oils, lubricants and auto supplies for drivers and businesses.",
     "shop.design.footer.customers": "For customers",
     "shop.design.footer.all_contacts": "All contacts",
-    "shop.design.footer.to_top": "Back to top"
+    "shop.design.footer.to_top": "Back to top",
+    "shop.design.detail.gallery": "Product gallery",
+    "shop.design.detail.photo": "Photo :number",
+    "shop.design.detail.packaging": "Choose a pack size",
+    "shop.design.detail.select": "Show :label",
+    "shop.design.detail.add": "Add :label to cart",
+    "shop.design.detail.cart": "Add to cart"
 }

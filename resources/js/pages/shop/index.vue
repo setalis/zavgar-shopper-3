@@ -3,7 +3,6 @@ import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import CategoryTile from '@/components/shop/category-tile.vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import ProductFilters from '@/components/shop/product-filters.vue';
@@ -118,16 +117,16 @@ function changePrice(min: number | null, max: number | null): void {
 function categoryFilterUrl(categoryId: number): string {
     return localized(
         shop.index.url({
-        query: withPriceParams(
-            {
-                search: props.filters.search,
-                category: categoryId,
-                sort: props.filters.sort,
-            },
-            props.filters.price_min,
-            props.filters.price_max,
-        ),
-    }),
+            query: withPriceParams(
+                {
+                    search: props.filters.search,
+                    category: categoryId,
+                    sort: props.filters.sort,
+                },
+                props.filters.price_min,
+                props.filters.price_max,
+            ),
+        }),
     );
 }
 </script>
@@ -136,13 +135,14 @@ function categoryFilterUrl(categoryId: number): string {
     <Head :title="t('shop.index.title')" />
 
     <PageHead
-        :title="t('shop.index.title')"
+        catalog-design
+        :title="t('shop.design.header.catalog')"
         :description="t('shop.index.subtitle')"
         :crumbs="crumbs"
     />
 
-    <Container class="py-10 md:py-14">
-        <div class="grid gap-10 lg:grid-cols-[260px_1fr]">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
+        <div class="grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:gap-6">
             <ProductFilters
                 class="hidden lg:block"
                 :categories="categories"
@@ -156,7 +156,7 @@ function categoryFilterUrl(categoryId: number): string {
 
             <div>
                 <div
-                    class="mb-5 flex flex-wrap items-center justify-between gap-3"
+                    class="zd-catalog-toolbar mb-4 flex flex-wrap items-center justify-between gap-3"
                 >
                     <span
                         class="font-mono text-xs tracking-[0.04em] text-ink-mute"
@@ -236,6 +236,7 @@ function categoryFilterUrl(categoryId: number): string {
                     </h2>
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         <CategoryTile
+                            catalog-design
                             v-for="child in children"
                             :key="child.id"
                             :category="child"
@@ -258,8 +259,9 @@ function categoryFilterUrl(categoryId: number): string {
                 </div>
 
                 <template v-else>
-                    <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                         <ProductCard
+                            catalog-home
                             v-for="product in products.data"
                             :key="product.id"
                             :product="product"
@@ -273,7 +275,7 @@ function categoryFilterUrl(categoryId: number): string {
                 </template>
             </div>
         </div>
-    </Container>
+    </div>
 
     <Sheet v-model:open="filtersOpen">
         <SheetContent side="left" class="w-[88vw] gap-0 sm:max-w-sm">

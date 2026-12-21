@@ -3,7 +3,6 @@ import { Head, router } from '@inertiajs/vue3';
 import { Search } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import BrandTile from '@/components/shop/brand-tile.vue';
-import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import ProductPagination from '@/components/shop/product-pagination.vue';
 import type { PaginatorLink } from '@/components/shop/product-pagination.vue';
@@ -110,6 +109,7 @@ watch(sort, (value) => {
     <Head :title="t('shop.brands.title')" />
 
     <PageHead
+        catalog-design
         :title="t('shop.brands.heading')"
         :description="t('shop.brands.subtitle')"
         :crumbs="crumbs"
@@ -129,7 +129,7 @@ watch(sort, (value) => {
         </div>
     </PageHead>
 
-    <Container class="py-10 md:py-14">
+    <div class="zd-wrap pt-5 pb-12 sm:pt-7">
         <div class="mb-6 flex flex-col gap-4">
             <div
                 class="flex flex-wrap gap-1.5"
@@ -234,7 +234,7 @@ watch(sort, (value) => {
         </div>
 
         <template v-else>
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
                 <BrandTile
                     v-for="brand in brands.data"
                     :key="brand.id"
@@ -247,5 +247,5 @@ watch(sort, (value) => {
                 :label="t('shop.brands.pagination')"
             />
         </template>
-    </Container>
+    </div>
 </template>

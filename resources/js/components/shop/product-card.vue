@@ -155,7 +155,9 @@ function toggleWishlist(event: MouseEvent): void {
                     t(
                         inStock
                             ? 'shop.product.in_stock'
-                            : 'shop.product.out_of_stock',
+                            : hasVariants
+                              ? 'shop.product.choose_options'
+                              : 'shop.product.out_of_stock',
                     )
                 }}</span
             >
