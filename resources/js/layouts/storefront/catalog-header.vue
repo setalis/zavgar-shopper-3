@@ -114,7 +114,7 @@ const accountUrl = computed(() =>
 
     <header class="zd-header relative z-40 border-b border-[#d9e5ee] bg-white">
         <div
-            class="zd-wrap flex min-h-[4rem] flex-wrap items-center gap-2 py-2 sm:min-h-[85px] sm:flex-nowrap sm:gap-3 xl:gap-[18px]"
+            class="zd-wrap zd-header-row flex min-h-[4rem] flex-wrap items-center gap-2 py-2 sm:min-h-[85px] sm:flex-nowrap sm:gap-3 xl:gap-[18px]"
         >
             <Link :href="localized(home.url())" class="zd-header-brand">
                 <img

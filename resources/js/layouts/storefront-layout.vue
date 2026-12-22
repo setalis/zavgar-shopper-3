@@ -30,7 +30,7 @@ const header = useTemplateRef<InstanceType<typeof CatalogHeader>>('header');
 </script>
 
 <template>
-    <div id="top" class="zd-store flex min-h-dvh flex-col pb-16 md:pb-0">
+    <div id="top" class="zd-store flex min-h-dvh flex-col">
         <a
             href="#main"
             class="sr-only rounded-md bg-ink px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-100"

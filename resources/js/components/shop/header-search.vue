@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, useHttp } from '@inertiajs/vue3';
-import { onClickOutside } from '@vueuse/core';
+import { onClickOutside, useMediaQuery } from '@vueuse/core';
 import { Search } from 'lucide-vue-next';
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import SearchSuggestController from '@/actions/App/Http/Controllers/Shop/SearchSuggestController';
@@ -23,6 +23,7 @@ type SearchSuggestion = {
 defineProps<{ catalogHome?: boolean }>();
 
 const { t } = useTrans();
+const compactSearch = useMediaQuery('(max-width: 639px)');
 const { localized } = useLocalizedRoute();
 const http = useHttp();
 
@@ -155,14 +156,16 @@ function productHref(slug: string): string {
             :placeholder="
                 t(
                     catalogHome
-                        ? 'shop.design.search.placeholder'
+                        ? compactSearch
+                            ? 'shop.design.search.compact_placeholder'
+                            : 'shop.design.search.placeholder'
                         : 'shop.search.placeholder',
                 )
             "
             :aria-label="t('shop.search.aria_label')"
             :class="
                 catalogHome
-                    ? 'min-w-0 flex-1 bg-transparent px-2 text-base outline-none sm:text-sm'
+                    ? 'zd-search-input min-w-0 flex-1 bg-transparent px-2 text-base outline-none sm:text-sm'
                     : 'w-full rounded-full border border-rule-strong bg-muted py-3.5 pr-14 pl-5 text-base transition placeholder:text-ink-faint focus:border-brand focus:bg-paper focus:ring-4 focus:ring-brand/12 focus:outline-none'
             "
             @keydown.escape.prevent="closeSuggestions"
@@ -171,12 +174,17 @@ function productHref(slug: string): string {
             type="submit"
             :class="
                 catalogHome
-                    ? 'zd-btn zd-yellow mr-1 min-h-8 px-3 text-xs'
+                    ? 'zd-btn zd-yellow zd-search-submit mr-1 min-h-8 px-3 text-xs'
                     : 'absolute top-1/2 right-[5px] grid size-[42px] -translate-y-1/2 place-items-center rounded-full bg-primary text-paper transition hover:bg-brand-deep'
             "
             :aria-label="t('shop.nav.search')"
         >
-            <span v-if="catalogHome">{{ t('shop.design.search.submit') }}</span>
+            <template v-if="catalogHome">
+                <span class="hidden sm:inline">{{
+                    t('shop.design.search.submit')
+                }}</span>
+                <Search class="size-5 sm:hidden" aria-hidden="true" />
+            </template>
             <Search v-else class="size-[18px]" aria-hidden="true" />
         </button>
 

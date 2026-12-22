@@ -139,7 +139,7 @@ watch(sort, (value) => {
                     type="button"
                     :class="
                         cn(
-                            'rounded-sm px-2.5 py-1 font-mono text-xs tracking-[0.04em] transition',
+                            'rounded-sm px-2.5 py-1 font-mono text-xs tracking-[0.04em] transition max-sm:min-h-10 max-sm:min-w-10',
                             filters.letter === null
                                 ? 'bg-primary text-paper'
                                 : 'bg-muted text-ink-soft hover:bg-brand-soft hover:text-brand-deep',
@@ -156,7 +156,7 @@ watch(sort, (value) => {
                     :disabled="!isLetterAvailable(letter)"
                     :class="
                         cn(
-                            'rounded-sm px-2.5 py-1 font-mono text-xs tracking-[0.04em] transition',
+                            'rounded-sm px-2.5 py-1 font-mono text-xs tracking-[0.04em] transition max-sm:min-h-10 max-sm:min-w-10',
                             filters.letter === letter
                                 ? 'bg-primary text-paper'
                                 : 'bg-muted text-ink-soft hover:bg-brand-soft hover:text-brand-deep',

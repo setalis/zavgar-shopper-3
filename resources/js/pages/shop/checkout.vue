@@ -335,11 +335,18 @@ function lineName(line: Cart['lines'][number]): string {
 <template>
     <Head :title="t('shop.checkout.title')" />
 
-    <PageHead :title="t('shop.checkout.heading')" :crumbs="crumbs" />
+    <PageHead
+        class="zd-checkout-heading"
+        :title="t('shop.checkout.heading')"
+        :crumbs="crumbs"
+    />
 
-    <Container class="py-10 md:py-14">
-        <nav class="mb-10" :aria-label="t('shop.checkout.heading')">
-            <ol class="flex flex-wrap items-center gap-2">
+    <Container class="zd-checkout-body py-10 md:py-14">
+        <nav
+            class="zd-checkout-progress mb-10"
+            :aria-label="t('shop.checkout.heading')"
+        >
+            <ol class="zd-checkout-steps flex flex-wrap items-center gap-2">
                 <li
                     v-for="(s, i) in steps"
                     :key="s.n"

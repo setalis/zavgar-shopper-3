@@ -161,26 +161,34 @@ function toggleWishlist(event: MouseEvent): void {
                     )
                 }}</span
             >
-            <div class="mt-auto flex items-end justify-between gap-2">
+            <div
+                class="zd-product-purchase mt-auto flex items-end justify-between gap-2"
+            >
                 <PriceDisplay :price="price" size="sm" class="min-w-0" />
                 <Link
                     v-if="hasVariants || product.is_bundle"
                     :href="href"
-                    class="zd-iconbtn zd-yellow"
+                    class="zd-iconbtn zd-yellow zd-product-buy"
                     :aria-label="t('shop.product.choose_options')"
                     :title="t('shop.product.choose_options')"
-                    ><ShoppingBag class="size-4" aria-hidden="true"
-                /></Link>
+                    ><ShoppingBag class="size-4" aria-hidden="true" /><span
+                        class="text-xs font-bold sm:hidden"
+                        >{{ t('shop.product.choose_options') }}</span
+                    ></Link
+                >
                 <button
                     v-else
                     type="button"
-                    class="zd-iconbtn zd-yellow disabled:cursor-not-allowed disabled:opacity-40"
+                    class="zd-iconbtn zd-yellow zd-product-buy disabled:cursor-not-allowed disabled:opacity-40"
                     :disabled="!inStock || !price"
                     :aria-label="t('shop.product.order_now')"
                     :title="t('shop.product.order_now')"
                     @click="addToCart"
                 >
-                    <ShoppingBag class="size-4" aria-hidden="true" />
+                    <ShoppingBag class="size-4" aria-hidden="true" /><span
+                        class="text-xs font-bold sm:hidden"
+                        >{{ t('shop.design.detail.cart') }}</span
+                    >
                 </button>
             </div>
         </div>

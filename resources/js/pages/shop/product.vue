@@ -726,7 +726,7 @@ function submitReview(): void {
         </nav>
 
         <div
-            class="zd-item-grid grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6"
+            class="zd-item-grid grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6"
         >
             <section
                 class="zd-detail-panel zd-gallery"
@@ -771,211 +771,461 @@ function submitReview(): void {
                 </div>
             </section>
 
-            <div class="zd-detail-panel min-w-0 p-4 sm:p-6 lg:p-7">
-                <p
-                    v-if="product.brand"
-                    class="mb-2 font-mono text-xs tracking-[0.08em] text-brand uppercase"
-                >
-                    <BrandLink :brand="product.brand" />
-                </p>
-
-                <h1 class="zd-detail-title mb-3">
-                    {{ product.name }}
-                </h1>
-
-                <div
-                    v-if="reviews.length"
-                    class="mb-4 inline-flex items-center gap-3 text-sm text-ink-mute"
-                >
-                    <StarRating
-                        :rating="averageRating"
-                        :count="reviews.length"
-                        size="md"
-                    />
-                </div>
-
-                <div
-                    v-if="!variantRows.length"
-                    class="mt-5 flex flex-wrap items-baseline gap-4 border-t border-rule pt-5"
-                >
-                    <template v-if="displayPrice">
-                        <span
-                            class="font-heading text-2xl font-extrabold text-ink md:text-3xl"
-                        >
-                            {{
-                                (displayPrice.from
-                                    ? `${t('shop.price.from')} `
-                                    : '') + money(displayPrice.amount, currency)
-                            }}
-                        </span>
-                        <span
-                            v-if="savedAmount"
-                            class="font-mono text-ink-faint line-through"
-                        >
-                            {{
-                                money(
-                                    displayPrice.compare_amount ?? 0,
-                                    currency,
-                                )
-                            }}
-                        </span>
-                        <span
-                            v-if="savedAmount"
-                            class="rounded-[4px] bg-card-green px-2 py-1 font-mono text-xs font-semibold text-paper"
-                        >
-                            {{
-                                t('shop.price.save', {
-                                    amount: money(savedAmount, currency),
-                                })
-                            }}
-                        </span>
-                    </template>
-                    <span v-else class="font-heading text-xl text-ink-mute">
-                        {{ t('shop.price.unavailable') }}
-                    </span>
-                </div>
-
-                <p
-                    v-if="product.summary"
-                    class="mb-5 text-md leading-relaxed text-ink-soft"
-                >
-                    {{ product.summary }}
-                </p>
-
-                <span
-                    v-if="!variantRows.length"
-                    class="mb-5 inline-flex items-center gap-2 font-mono text-xs tracking-[0.04em] text-ink-mute"
-                >
-                    <span
-                        class="size-1.5 rounded-full"
-                        :class="outOfStock ? 'bg-rose' : 'bg-emerald'"
-                        aria-hidden="true"
-                    />
-                    {{ t(availabilityKey) }}
-                </span>
-
-                <div
-                    v-if="bundle"
-                    class="mb-5 rounded-sm border border-rule p-4"
-                >
+            <div
+                class="zd-detail-panel zd-item-purchase min-w-0 p-4 sm:p-6 lg:p-7"
+            >
+                <div class="zd-product-heading">
                     <p
-                        class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
+                        v-if="product.brand"
+                        class="mb-2 font-mono text-xs tracking-[0.08em] text-brand uppercase"
                     >
-                        {{ t('shop.product.bundle.title') }}
+                        <BrandLink :brand="product.brand" />
                     </p>
 
-                    <ul class="divide-y divide-rule">
-                        <li
-                            v-for="item in bundle.items"
-                            :key="`${item.productId}-${item.variantId ?? 0}`"
-                            class="flex items-center gap-3 py-2.5"
-                        >
-                            <img
-                                v-if="item.thumbnail"
-                                :src="item.thumbnail"
-                                :alt="item.name"
-                                loading="lazy"
-                                class="size-12 shrink-0 rounded-sm bg-muted object-cover"
-                            />
-                            <div class="min-w-0 flex-1">
-                                <Link
-                                    v-if="item.slug && item.isAvailable"
-                                    :href="
-                                        localized(
-                                            shop.product.url({
-                                                product: item.slug,
-                                            }),
-                                        )
-                                    "
-                                    class="text-sm font-semibold text-ink transition hover:text-brand"
-                                >
-                                    {{ item.name }}
-                                </Link>
-                                <span
-                                    v-else
-                                    class="text-sm font-semibold text-ink-mute"
-                                >
-                                    {{ item.name }}
-                                </span>
-                                <p
-                                    v-if="item.variantName"
-                                    class="text-xs text-ink-mute"
-                                >
-                                    {{ item.variantName }}
-                                </p>
-                            </div>
+                    <h1 class="zd-detail-title mb-3">
+                        {{ product.name }}
+                    </h1>
+
+                    <div
+                        v-if="reviews.length"
+                        class="mb-4 inline-flex items-center gap-3 text-sm text-ink-mute"
+                    >
+                        <StarRating
+                            :rating="averageRating"
+                            :count="reviews.length"
+                            size="md"
+                        />
+                    </div>
+                </div>
+                <div class="zd-item-buy">
+                    <div
+                        v-if="!variantRows.length"
+                        class="mt-5 flex flex-wrap items-baseline gap-4 border-t border-rule pt-5"
+                    >
+                        <template v-if="displayPrice">
                             <span
-                                class="shrink-0 font-mono text-sm text-ink-soft"
+                                class="font-heading text-2xl font-extrabold text-ink md:text-3xl"
                             >
-                                &times;{{ item.quantity }}
+                                {{
+                                    (displayPrice.from
+                                        ? `${t('shop.price.from')} `
+                                        : '') +
+                                    money(displayPrice.amount, currency)
+                                }}
                             </span>
                             <span
-                                v-if="item.unitAmount !== null"
-                                class="w-24 shrink-0 text-right font-mono text-sm text-ink-soft"
+                                v-if="savedAmount"
+                                class="font-mono text-ink-faint line-through"
                             >
                                 {{
                                     money(
-                                        item.unitAmount * item.quantity,
+                                        displayPrice.compare_amount ?? 0,
                                         currency,
                                     )
                                 }}
                             </span>
-                        </li>
-                    </ul>
-
-                    <div
-                        v-if="bundle.componentsTotal !== null"
-                        class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-rule pt-3 text-sm"
-                    >
-                        <span class="text-ink-mute">
-                            {{ t('shop.product.bundle.components_total') }}
-                            <span class="font-mono line-through">
-                                {{ money(bundle.componentsTotal, currency) }}
+                            <span
+                                v-if="savedAmount"
+                                class="rounded-[4px] bg-card-green px-2 py-1 font-mono text-xs font-semibold text-paper"
+                            >
+                                {{
+                                    t('shop.price.save', {
+                                        amount: money(savedAmount, currency),
+                                    })
+                                }}
                             </span>
-                        </span>
-                        <span
-                            v-if="bundle.savings"
-                            class="rounded-[4px] bg-card-green px-2 py-1 font-mono text-xs font-semibold text-paper"
-                        >
-                            {{
-                                t('shop.product.bundle.savings', {
-                                    amount: money(bundle.savings, currency),
-                                })
-                            }}
+                        </template>
+                        <span v-else class="font-heading text-xl text-ink-mute">
+                            {{ t('shop.price.unavailable') }}
                         </span>
                     </div>
-                </div>
 
-                <section
-                    v-if="variantRows.length"
-                    class="mt-5"
-                    aria-labelledby="product-variants"
-                >
-                    <div
-                        class="mb-3 flex flex-wrap items-center justify-between gap-2"
+                    <p
+                        v-if="product.summary"
+                        class="mb-5 text-md leading-relaxed text-ink-soft"
                     >
-                        <h2 id="product-variants" class="text-lg font-bold">
-                            {{
-                                packagingOption ||
-                                variantRows.some(
-                                    (row) =>
-                                        Number(row.variant.volume_value) > 0,
-                                )
-                                    ? t('shop.design.detail.packaging')
-                                    : t('shop.product.choose_options')
-                            }}
-                        </h2>
-                        <button
+                        {{ product.summary }}
+                    </p>
+
+                    <span
+                        v-if="!variantRows.length"
+                        class="mb-5 inline-flex items-center gap-2 font-mono text-xs tracking-[0.04em] text-ink-mute"
+                    >
+                        <span
+                            class="size-1.5 rounded-full"
+                            :class="outOfStock ? 'bg-rose' : 'bg-emerald'"
+                            aria-hidden="true"
+                        />
+                        {{ t(availabilityKey) }}
+                    </span>
+
+                    <div
+                        v-if="bundle"
+                        class="mb-5 rounded-sm border border-rule p-4"
+                    >
+                        <p
+                            class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
+                        >
+                            {{ t('shop.product.bundle.title') }}
+                        </p>
+
+                        <ul class="divide-y divide-rule">
+                            <li
+                                v-for="item in bundle.items"
+                                :key="`${item.productId}-${item.variantId ?? 0}`"
+                                class="flex items-center gap-3 py-2.5"
+                            >
+                                <img
+                                    v-if="item.thumbnail"
+                                    :src="item.thumbnail"
+                                    :alt="item.name"
+                                    loading="lazy"
+                                    class="size-12 shrink-0 rounded-sm bg-muted object-cover"
+                                />
+                                <div class="min-w-0 flex-1">
+                                    <Link
+                                        v-if="item.slug && item.isAvailable"
+                                        :href="
+                                            localized(
+                                                shop.product.url({
+                                                    product: item.slug,
+                                                }),
+                                            )
+                                        "
+                                        class="text-sm font-semibold text-ink transition hover:text-brand"
+                                    >
+                                        {{ item.name }}
+                                    </Link>
+                                    <span
+                                        v-else
+                                        class="text-sm font-semibold text-ink-mute"
+                                    >
+                                        {{ item.name }}
+                                    </span>
+                                    <p
+                                        v-if="item.variantName"
+                                        class="text-xs text-ink-mute"
+                                    >
+                                        {{ item.variantName }}
+                                    </p>
+                                </div>
+                                <span
+                                    class="shrink-0 font-mono text-sm text-ink-soft"
+                                >
+                                    &times;{{ item.quantity }}
+                                </span>
+                                <span
+                                    v-if="item.unitAmount !== null"
+                                    class="w-24 shrink-0 text-right font-mono text-sm text-ink-soft"
+                                >
+                                    {{
+                                        money(
+                                            item.unitAmount * item.quantity,
+                                            currency,
+                                        )
+                                    }}
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div
+                            v-if="bundle.componentsTotal !== null"
+                            class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-rule pt-3 text-sm"
+                        >
+                            <span class="text-ink-mute">
+                                {{ t('shop.product.bundle.components_total') }}
+                                <span class="font-mono line-through">
+                                    {{
+                                        money(bundle.componentsTotal, currency)
+                                    }}
+                                </span>
+                            </span>
+                            <span
+                                v-if="bundle.savings"
+                                class="rounded-[4px] bg-card-green px-2 py-1 font-mono text-xs font-semibold text-paper"
+                            >
+                                {{
+                                    t('shop.product.bundle.savings', {
+                                        amount: money(bundle.savings, currency),
+                                    })
+                                }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <section
+                        v-if="variantRows.length"
+                        class="mt-5"
+                        aria-labelledby="product-variants"
+                    >
+                        <div
+                            class="mb-3 flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <h2 id="product-variants" class="text-lg font-bold">
+                                {{
+                                    packagingOption ||
+                                    variantRows.some(
+                                        (row) =>
+                                            Number(row.variant.volume_value) >
+                                            0,
+                                    )
+                                        ? t('shop.design.detail.packaging')
+                                        : t('shop.product.choose_options')
+                                }}
+                            </h2>
+                            <button
+                                type="button"
+                                class="zd-iconbtn border border-[#d9e5ee]"
+                                :class="wishlisted ? 'text-rose' : ''"
+                                :aria-pressed="wishlisted"
+                                :aria-label="
+                                    t(
+                                        wishlisted
+                                            ? 'shop.product.remove_from_wishlist'
+                                            : 'shop.product.add_to_wishlist',
+                                    )
+                                "
+                                @click="toggleWishlist"
+                            >
+                                <Heart
+                                    class="size-5"
+                                    :fill="wishlisted ? 'currentColor' : 'none'"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                        </div>
+                        <ul class="grid gap-2">
+                            <li
+                                v-for="row in variantRows"
+                                :key="row.variant.id"
+                                class="zd-variant-row"
+                                :data-variant-id="row.variant.id"
+                                :class="{
+                                    'zd-variant-current':
+                                        selectedVariantId === row.variant.id,
+                                }"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex min-w-0 items-start gap-2 text-left sm:items-center"
+                                    :aria-pressed="
+                                        selectedVariantId === row.variant.id
+                                    "
+                                    :aria-label="
+                                        t('shop.design.detail.select', {
+                                            label: row.label,
+                                        })
+                                    "
+                                    @click="selectVariantRow(row)"
+                                >
+                                    <span class="zd-variant-chip">{{
+                                        row.label
+                                    }}</span>
+                                    <span
+                                        v-if="row.variant.sku"
+                                        class="hidden min-w-0 truncate text-[11px] text-[#50677c] sm:block"
+                                        >{{ row.variant.sku }}</span
+                                    >
+                                </button>
+                                <div class="min-w-0">
+                                    <PriceDisplay
+                                        :price="row.price"
+                                        size="sm"
+                                        class="zd-variant-price"
+                                    />
+                                    <p
+                                        class="mt-1 text-[10px] leading-tight"
+                                        :class="
+                                            (row.variant.stock ?? 0) > 0
+                                                ? 'text-emerald-700'
+                                                : 'text-[#50677c]'
+                                        "
+                                    >
+                                        {{ t(variantStatus(row.variant)) }}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="zd-btn zd-yellow zd-variant-buy"
+                                    :disabled="
+                                        !row.available ||
+                                        !row.price ||
+                                        pendingPurchase !== null
+                                    "
+                                    :aria-label="
+                                        t('shop.design.detail.add', {
+                                            label: row.label,
+                                        })
+                                    "
+                                    @click="addVariantRow(row)"
+                                >
+                                    <ShoppingBag
+                                        class="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    {{
+                                        pendingPurchase?.variantId ===
+                                        row.variant.id
+                                            ? t('shop.product.adding')
+                                            : t('shop.design.detail.cart')
+                                    }}
+                                </button>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <div
+                        v-else-if="hasStructuredVariants && variantOptions"
+                        class="space-y-5"
+                    >
+                        <div
+                            v-for="option in variantOptions.productOptions"
+                            :key="option.id"
+                        >
+                            <p
+                                class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
+                            >
+                                {{ option.name }}
+                            </p>
+
+                            <ToggleGroup
+                                type="single"
+                                :model-value="
+                                    selectedOptions[option.id]?.toString() ?? ''
+                                "
+                                class="flex-wrap justify-start gap-2"
+                                :aria-label="option.name"
+                                @update:model-value="
+                                    (value: unknown) =>
+                                        selectOption(
+                                            option.id,
+                                            String(value ?? ''),
+                                        )
+                                "
+                            >
+                                <ToggleGroupItem
+                                    v-for="value in option.values"
+                                    :key="value.id"
+                                    :value="value.id.toString()"
+                                    :disabled="
+                                        !(
+                                            variantOptions.availabilityMatrix[
+                                                option.id
+                                            ]?.[value.id] ?? true
+                                        )
+                                    "
+                                    :class="
+                                        option.type === 'colorpicker'
+                                            ? 'size-9 rounded-full border-2 border-rule-strong p-0 data-[state=on]:border-brand data-[state=on]:ring-2 data-[state=on]:ring-brand data-[state=on]:ring-offset-2'
+                                            : 'h-auto rounded-sm border border-rule-strong px-4 py-2.5 text-sm font-semibold data-[state=on]:border-brand data-[state=on]:bg-primary data-[state=on]:text-paper'
+                                    "
+                                    :style="
+                                        option.type === 'colorpicker' &&
+                                        value.key
+                                            ? { backgroundColor: value.key }
+                                            : undefined
+                                    "
+                                    :title="value.value"
+                                >
+                                    <span
+                                        v-if="option.type === 'colorpicker'"
+                                        class="sr-only"
+                                    >
+                                        {{ value.value }}
+                                    </span>
+                                    <template v-else>{{
+                                        value.value
+                                    }}</template>
+                                </ToggleGroupItem>
+                            </ToggleGroup>
+                        </div>
+                    </div>
+
+                    <div
+                        v-else-if="unstructuredVariants.length"
+                        class="space-y-5"
+                    >
+                        <div>
+                            <p
+                                class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
+                            >
+                                {{ t('shop.product.choose_options') }}
+                            </p>
+
+                            <ToggleGroup
+                                type="single"
+                                :model-value="manualVariantId?.toString() ?? ''"
+                                class="flex-wrap justify-start gap-2"
+                                :aria-label="t('shop.product.choose_options')"
+                                @update:model-value="
+                                    (value: unknown) =>
+                                        selectUnstructuredVariant(
+                                            String(value ?? ''),
+                                        )
+                                "
+                            >
+                                <ToggleGroupItem
+                                    v-for="variant in unstructuredVariants"
+                                    :key="variant.id"
+                                    :value="variant.id.toString()"
+                                    :disabled="
+                                        (variant.stock ?? 0) <= 0 &&
+                                        !variant.allow_backorder
+                                    "
+                                    class="h-auto rounded-sm border border-rule-strong px-4 py-2.5 text-sm font-semibold data-[state=on]:border-brand data-[state=on]:bg-primary data-[state=on]:text-paper"
+                                    :title="variant.name"
+                                >
+                                    {{ unstructuredVariantLabel(variant) }}
+                                </ToggleGroupItem>
+                            </ToggleGroup>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="!variantRows.length"
+                        class="mt-4 flex flex-wrap items-center gap-3"
+                    >
+                        <QtyStepper
+                            v-model="quantity"
+                            :disabled="
+                                outOfStock ||
+                                (Boolean(selectedVariantId) && !displayPrice)
+                            "
+                            :max="10"
+                        />
+
+                        <Button
                             type="button"
-                            class="zd-iconbtn border border-[#d9e5ee]"
-                            :class="wishlisted ? 'text-rose' : ''"
-                            :aria-pressed="wishlisted"
+                            size="lg"
+                            class="zd-btn zd-yellow flex-1"
+                            :disabled="
+                                pendingPurchase !== null ||
+                                outOfStock ||
+                                !displayPrice ||
+                                (hasVariants && !selectedVariantId)
+                            "
+                            @click="addToCart"
+                        >
+                            {{
+                                outOfStock
+                                    ? t('shop.product.out_of_stock')
+                                    : pendingPurchase
+                                      ? t('shop.product.adding')
+                                      : t('shop.product.add_to_cart')
+                            }}
+                        </Button>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-lg"
+                            :class="
+                                wishlisted ? 'border-rose/30 text-rose' : ''
+                            "
                             :aria-label="
-                                t(
-                                    wishlisted
-                                        ? 'shop.product.remove_from_wishlist'
-                                        : 'shop.product.add_to_wishlist',
-                                )
+                                wishlisted
+                                    ? t('shop.product.remove_from_wishlist')
+                                    : t('shop.product.add_to_wishlist')
                             "
                             @click="toggleWishlist"
                         >
@@ -984,268 +1234,40 @@ function submitReview(): void {
                                 :fill="wishlisted ? 'currentColor' : 'none'"
                                 aria-hidden="true"
                             />
-                        </button>
+                        </Button>
                     </div>
-                    <ul class="grid gap-2">
-                        <li
-                            v-for="row in variantRows"
-                            :key="row.variant.id"
-                            class="zd-variant-row"
-                            :data-variant-id="row.variant.id"
-                            :class="{
-                                'zd-variant-current':
-                                    selectedVariantId === row.variant.id,
-                            }"
-                        >
-                            <button
-                                type="button"
-                                class="flex min-w-0 items-start gap-2 text-left sm:items-center"
-                                :aria-pressed="
-                                    selectedVariantId === row.variant.id
-                                "
-                                :aria-label="
-                                    t('shop.design.detail.select', {
-                                        label: row.label,
-                                    })
-                                "
-                                @click="selectVariantRow(row)"
-                            >
-                                <span class="zd-variant-chip">{{
-                                    row.label
-                                }}</span>
-                                <span
-                                    v-if="row.variant.sku"
-                                    class="hidden min-w-0 truncate text-[11px] text-[#50677c] sm:block"
-                                    >{{ row.variant.sku }}</span
-                                >
-                            </button>
-                            <div class="min-w-0">
-                                <PriceDisplay
-                                    :price="row.price"
-                                    size="sm"
-                                    class="zd-variant-price"
-                                />
-                                <p
-                                    class="mt-1 text-[10px] leading-tight"
-                                    :class="
-                                        (row.variant.stock ?? 0) > 0
-                                            ? 'text-emerald-700'
-                                            : 'text-[#50677c]'
-                                    "
-                                >
-                                    {{ t(variantStatus(row.variant)) }}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                class="zd-btn zd-yellow zd-variant-buy"
-                                :disabled="
-                                    !row.available ||
-                                    !row.price ||
-                                    pendingPurchase !== null
-                                "
-                                :aria-label="
-                                    t('shop.design.detail.add', {
-                                        label: row.label,
-                                    })
-                                "
-                                @click="addVariantRow(row)"
-                            >
-                                <ShoppingBag
-                                    class="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                {{
-                                    pendingPurchase?.variantId ===
-                                    row.variant.id
-                                        ? t('shop.product.adding')
-                                        : t('shop.design.detail.cart')
-                                }}
-                            </button>
-                        </li>
-                    </ul>
-                </section>
 
-                <div
-                    v-else-if="hasStructuredVariants && variantOptions"
-                    class="space-y-5"
-                >
-                    <div
-                        v-for="option in variantOptions.productOptions"
-                        :key="option.id"
-                    >
-                        <p
-                            class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
-                        >
-                            {{ option.name }}
-                        </p>
-
-                        <ToggleGroup
-                            type="single"
-                            :model-value="
-                                selectedOptions[option.id]?.toString() ?? ''
-                            "
-                            class="flex-wrap justify-start gap-2"
-                            :aria-label="option.name"
-                            @update:model-value="
-                                (value: unknown) =>
-                                    selectOption(option.id, String(value ?? ''))
-                            "
-                        >
-                            <ToggleGroupItem
-                                v-for="value in option.values"
-                                :key="value.id"
-                                :value="value.id.toString()"
-                                :disabled="
-                                    !(
-                                        variantOptions.availabilityMatrix[
-                                            option.id
-                                        ]?.[value.id] ?? true
-                                    )
-                                "
-                                :class="
-                                    option.type === 'colorpicker'
-                                        ? 'size-9 rounded-full border-2 border-rule-strong p-0 data-[state=on]:border-brand data-[state=on]:ring-2 data-[state=on]:ring-brand data-[state=on]:ring-offset-2'
-                                        : 'h-auto rounded-sm border border-rule-strong px-4 py-2.5 text-sm font-semibold data-[state=on]:border-brand data-[state=on]:bg-primary data-[state=on]:text-paper'
-                                "
-                                :style="
-                                    option.type === 'colorpicker' && value.key
-                                        ? { backgroundColor: value.key }
-                                        : undefined
-                                "
-                                :title="value.value"
-                            >
-                                <span
-                                    v-if="option.type === 'colorpicker'"
-                                    class="sr-only"
-                                >
-                                    {{ value.value }}
-                                </span>
-                                <template v-else>{{ value.value }}</template>
-                            </ToggleGroupItem>
-                        </ToggleGroup>
-                    </div>
-                </div>
-
-                <div v-else-if="unstructuredVariants.length" class="space-y-5">
-                    <div>
-                        <p
-                            class="mb-3 font-mono text-xs tracking-[0.08em] text-ink-mute uppercase"
-                        >
-                            {{ t('shop.product.choose_options') }}
-                        </p>
-
-                        <ToggleGroup
-                            type="single"
-                            :model-value="manualVariantId?.toString() ?? ''"
-                            class="flex-wrap justify-start gap-2"
-                            :aria-label="t('shop.product.choose_options')"
-                            @update:model-value="
-                                (value: unknown) =>
-                                    selectUnstructuredVariant(
-                                        String(value ?? ''),
-                                    )
-                            "
-                        >
-                            <ToggleGroupItem
-                                v-for="variant in unstructuredVariants"
-                                :key="variant.id"
-                                :value="variant.id.toString()"
-                                :disabled="
-                                    (variant.stock ?? 0) <= 0 &&
-                                    !variant.allow_backorder
-                                "
-                                class="h-auto rounded-sm border border-rule-strong px-4 py-2.5 text-sm font-semibold data-[state=on]:border-brand data-[state=on]:bg-primary data-[state=on]:text-paper"
-                                :title="variant.name"
-                            >
-                                {{ unstructuredVariantLabel(variant) }}
-                            </ToggleGroupItem>
-                        </ToggleGroup>
-                    </div>
-                </div>
-
-                <div
-                    v-if="!variantRows.length"
-                    class="mt-4 flex flex-wrap items-center gap-3"
-                >
-                    <QtyStepper
-                        v-model="quantity"
-                        :disabled="
-                            outOfStock ||
-                            (Boolean(selectedVariantId) && !displayPrice)
-                        "
-                        :max="10"
+                    <InputError
+                        v-if="cartError"
+                        :message="cartError"
+                        role="alert"
+                        class="mt-3"
                     />
 
-                    <Button
-                        type="button"
-                        size="lg"
-                        class="zd-btn zd-yellow flex-1"
-                        :disabled="
-                            pendingPurchase !== null ||
-                            outOfStock ||
-                            !displayPrice ||
-                            (hasVariants && !selectedVariantId)
-                        "
-                        @click="addToCart"
+                    <div
+                        class="mt-10 grid gap-3 border-t border-rule pt-5 sm:grid-cols-2"
                     >
-                        {{
-                            outOfStock
-                                ? t('shop.product.out_of_stock')
-                                : pendingPurchase
-                                  ? t('shop.product.adding')
-                                  : t('shop.product.add_to_cart')
-                        }}
-                    </Button>
-
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-lg"
-                        :class="wishlisted ? 'border-rose/30 text-rose' : ''"
-                        :aria-label="
-                            wishlisted
-                                ? t('shop.product.remove_from_wishlist')
-                                : t('shop.product.add_to_wishlist')
-                        "
-                        @click="toggleWishlist"
-                    >
-                        <Heart
-                            class="size-5"
-                            :fill="wishlisted ? 'currentColor' : 'none'"
-                            aria-hidden="true"
-                        />
-                    </Button>
-                </div>
-
-                <InputError
-                    v-if="cartError"
-                    :message="cartError"
-                    role="alert"
-                    class="mt-3"
-                />
-
-                <div
-                    class="mt-10 grid gap-3 border-t border-rule pt-5 sm:grid-cols-2"
-                >
-                    <component
-                        :is="feature.href.startsWith('https://') ? 'a' : Link"
-                        v-for="feature in features"
-                        :key="feature.label"
-                        :href="feature.href"
-                        class="flex items-center gap-3 text-sm text-ink-soft"
-                    >
-                        <span
-                            class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"
+                        <component
+                            :is="
+                                feature.href.startsWith('https://') ? 'a' : Link
+                            "
+                            v-for="feature in features"
+                            :key="feature.label"
+                            :href="feature.href"
+                            class="flex items-center gap-3 text-sm text-ink-soft"
                         >
-                            <component
-                                :is="feature.icon"
-                                class="size-4"
-                                aria-hidden="true"
-                            />
-                        </span>
-                        {{ feature.label }}
-                    </component>
+                            <span
+                                class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"
+                            >
+                                <component
+                                    :is="feature.icon"
+                                    class="size-4"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                            {{ feature.label }}
+                        </component>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1255,7 +1277,7 @@ function submitReview(): void {
             class="zd-detail-panel mt-8 p-3 sm:p-5 lg:mt-12"
         >
             <TabsList
-                class="h-auto w-full flex-wrap justify-start gap-1 rounded-lg bg-[#e7f4fc] p-1"
+                class="zd-product-tabs h-auto w-full flex-wrap justify-start gap-1 rounded-lg bg-[#e7f4fc] p-1"
             >
                 <TabsTrigger value="specs">
                     {{ t('shop.product.tabs.specs') }}

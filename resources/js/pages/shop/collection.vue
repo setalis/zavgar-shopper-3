@@ -132,7 +132,9 @@ watch(sort, (value) => {
                         }}
                     </span>
 
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div
+                        class="zd-catalog-controls flex flex-wrap items-center gap-3"
+                    >
                         <Select v-if="products.data.length" v-model="sort">
                             <SelectTrigger
                                 class="w-auto rounded-sm"

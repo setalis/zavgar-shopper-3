@@ -168,8 +168,10 @@ function categoryFilterUrl(categoryId: number): string {
                         }}
                     </span>
 
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="relative">
+                    <div
+                        class="zd-catalog-controls flex flex-wrap items-center gap-3"
+                    >
+                        <div class="zd-catalog-search relative">
                             <label for="shop-search" class="sr-only">
                                 {{ t('shop.nav.search') }}
                             </label>
@@ -184,7 +186,7 @@ function categoryFilterUrl(categoryId: number): string {
                                 :placeholder="
                                     t('shop.index.search_placeholder')
                                 "
-                                class="w-52 rounded-sm pl-9"
+                                class="w-full rounded-sm pl-9 sm:w-52"
                             />
                         </div>
 

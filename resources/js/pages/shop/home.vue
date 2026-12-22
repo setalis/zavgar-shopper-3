@@ -294,7 +294,7 @@ const guideItems = [
                 >
                     {{ hero?.description || t('shop.design.hero.body') }}
                 </p>
-                <div class="mt-5 flex flex-wrap gap-2.5 sm:mt-6">
+                <div class="zd-hero-ctas mt-5 flex flex-wrap gap-2.5 sm:mt-6">
                     <a
                         v-if="
                             hero?.href?.match(/^https?:\/\//i) &&
