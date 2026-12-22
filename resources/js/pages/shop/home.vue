@@ -31,12 +31,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import DiscountBanners from '@/components/shop/discount-banners.vue';
 import ProductCard from '@/components/shop/product-card.vue';
-import {
-    businessInfo,
-    deliveryInfo,
-    oilAdvisor,
-    useCatalogHome,
-} from '@/composables/useCatalogHome';
+import { oilAdvisor, useCatalogHome } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useTrans } from '@/composables/useTrans';
 import * as shop from '@/routes/shop';
@@ -224,12 +219,12 @@ const heroImage = computed(
     () => hero.value?.accent_image ?? '/images/storefront/wave-power.webp',
 );
 
-const services = [
-    { key: 'delivery', icon: Truck, href: deliveryInfo },
+const services = computed(() => [
+    { key: 'delivery', icon: Truck, href: localized(shop.delivery.url()) },
     { key: 'advisor', icon: CarFront, href: oilAdvisor },
-    { key: 'business', icon: Boxes, href: businessInfo },
+    { key: 'business', icon: Boxes, href: localized(shop.wholesale.url()) },
     { key: 'help', icon: Headphones, href: localized(shop.contact.url()) },
-];
+]);
 const guideItems = [
     {
         key: 'viscosity',
@@ -606,10 +601,12 @@ const guideItems = [
                     {{ t('shop.design.business.title') }}
                 </h2>
                 <p class="zd-subtitle">{{ t('shop.design.business.body') }}</p>
-                <a :href="businessInfo" class="zd-btn zd-outline mt-5"
+                <Link
+                    :href="localized(shop.wholesale.url())"
+                    class="zd-btn zd-outline mt-5"
                     >{{ t('shop.design.business.cta') }}
                     <ArrowRight class="size-4"
-                /></a>
+                /></Link>
             </div>
             <div class="grid gap-2">
                 <span

@@ -2,7 +2,7 @@
 import { store } from '@/actions/App/Http/Controllers/Shop/ContactController';
 import { Form, Head } from '@inertiajs/vue3';
 import { Clock, Mail, Phone } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import InputError from '@/components/input-error.vue';
 import Container from '@/components/shop/container.vue';
 import PageHead from '@/components/shop/page-head.vue';
@@ -32,7 +32,14 @@ import { home } from '@/routes';
 const { t } = useTrans();
 const { localized } = useLocalizedRoute();
 
-const topic = ref<string>('order');
+const props = defineProps<{ initialTopic: string }>();
+const topic = ref(props.initialTopic);
+watch(
+    () => props.initialTopic,
+    (value) => {
+        topic.value = value;
+    },
+);
 
 const infoBlocks = computed(() => [
     { icon: Phone, key: 'phone' },
@@ -75,6 +82,7 @@ const contactForm = computed(() => {
     <Head :title="t('shop.contact.title')" />
 
     <PageHead
+        catalog-design
         :title="t('shop.contact.heading')"
         :description="t('shop.contact.subtitle')"
         :crumbs="crumbs"
@@ -278,12 +286,7 @@ const contactForm = computed(() => {
                     <InputError :message="errors.message" />
                 </div>
 
-                <Button
-                    type="submit"
-                    block
-                    class="mt-7"
-                    :disabled="processing"
-                >
+                <Button type="submit" block class="mt-7" :disabled="processing">
                     <Spinner v-if="processing" />
                     {{
                         wasSuccessful

@@ -159,6 +159,8 @@ final class StorefrontLocale
             'news',
             'search',
             'contact',
+            'delivery',
+            'opt',
             'cart',
             'wishlist',
             'checkout',

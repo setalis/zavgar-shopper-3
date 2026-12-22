@@ -28,9 +28,7 @@ const navCategories = computed<NavCategory[]>(
     () => page.props.shop?.nav_categories ?? [],
 );
 
-const navMenu = computed<NavMenuItem[]>(
-    () => page.props.shop?.nav_menu ?? [],
-);
+const navMenu = computed<NavMenuItem[]>(() => page.props.shop?.nav_menu ?? []);
 
 function close(): void {
     open.value = false;
@@ -97,14 +95,8 @@ function hasChildren(item: Pick<NavMenuItem, 'children'>): boolean {
                             />
                         </Link>
 
-                        <div
-                            v-if="hasChildren(item)"
-                            class="mt-2 space-y-1.5"
-                        >
-                            <div
-                                v-for="child in item.children"
-                                :key="child.id"
-                            >
+                        <div v-if="hasChildren(item)" class="mt-2 space-y-1.5">
+                            <div v-for="child in item.children" :key="child.id">
                                 <a
                                     v-if="isExternal(child.href)"
                                     :href="child.href"
@@ -180,7 +172,9 @@ function hasChildren(item: Pick<NavMenuItem, 'children'>): boolean {
                         <Link
                             :href="
                                 localized(
-                                    shop.category.url({ category: category.slug }),
+                                    shop.category.url({
+                                        category: category.slug,
+                                    }),
                                 )
                             "
                             class="flex items-center gap-2 text-sm font-semibold text-ink transition hover:text-brand"
@@ -220,6 +214,21 @@ function hasChildren(item: Pick<NavMenuItem, 'children'>): boolean {
                             {{ child.name }}
                         </Link>
                     </div>
+                </div>
+
+                <div class="mt-6 grid gap-2 border-t border-rule pt-5">
+                    <Link
+                        :href="localized(shop.delivery.url())"
+                        class="flex min-h-11 items-center text-sm font-semibold text-ink"
+                        @click="close"
+                        >{{ t('shop.design.service.delivery.title') }}</Link
+                    >
+                    <Link
+                        :href="localized(shop.wholesale.url())"
+                        class="flex min-h-11 items-center text-sm font-semibold text-ink"
+                        @click="close"
+                        >{{ t('shop.design.business.cta') }}</Link
+                    >
                 </div>
 
                 <div class="mt-6 space-y-3 border-t border-rule pt-5">

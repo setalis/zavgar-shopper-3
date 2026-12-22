@@ -45,6 +45,8 @@ $storefront = function (): void {
     Route::get('news/{article:slug}', [NewsController::class, 'show'])->name('shop.news.show');
     Route::get('search', SearchController::class)->middleware('throttle:30,1')->name('shop.search');
     Route::get('search/suggest', SearchSuggestController::class)->middleware('throttle:30,1')->name('shop.search.suggest');
+    Route::inertia('delivery', 'shop/delivery')->name('shop.delivery');
+    Route::inertia('opt', 'shop/wholesale')->name('shop.wholesale');
     Route::get('contact', [ContactController::class, 'index'])->name('shop.contact');
     Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('shop.contact.store');
 

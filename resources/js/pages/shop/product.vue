@@ -29,7 +29,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCart } from '@/composables/useCart';
-import { deliveryInfo } from '@/composables/useCatalogHome';
 import { useFormat } from '@/composables/useFormat';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import type { HreflangLink } from '@/composables/useLocalizedRoute';
@@ -602,17 +601,17 @@ const features = computed(() => [
     {
         icon: Truck,
         label: t('shop.design.service.delivery.title'),
-        href: deliveryInfo,
+        href: localized(shop.delivery.url()),
     },
     {
         icon: ShieldCheck,
         label: t('shop.trust.secure_payment.title'),
-        href: deliveryInfo,
+        href: localized(shop.delivery.url()),
     },
     {
         icon: RotateCcw,
         label: t('shop.footer.help.returns'),
-        href: localized(shop.contact.url()),
+        href: localized(shop.delivery.url()) + '#returns',
     },
     {
         icon: MessageCircle,

@@ -2,12 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ZoneSelector from '@/components/shop/zone-selector.vue';
-import {
-    businessInfo,
-    deliveryInfo,
-    oilAdvisor,
-    useCatalogHome,
-} from '@/composables/useCatalogHome';
+import { oilAdvisor, useCatalogHome } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useTrans } from '@/composables/useTrans';
 import { dashboard, home, login } from '@/routes';
@@ -57,16 +52,16 @@ const year = new Date().getFullYear();
                 </div>
                 <div class="zd-footer-links">
                     <h2>{{ t('shop.design.footer.customers') }}</h2>
-                    <a :href="deliveryInfo">{{
+                    <Link :href="localized(shop.delivery.url())">{{
                         t('shop.design.service.delivery.title')
-                    }}</a>
+                    }}</Link>
                     <a :href="oilAdvisor">{{ t('shop.design.advisor.cta') }}</a>
                     <Link :href="localized(shop.news.url())">{{
                         t('shop.footer.resources.news')
                     }}</Link>
-                    <a :href="businessInfo">{{
+                    <Link :href="localized(shop.wholesale.url())">{{
                         t('shop.design.business.cta')
-                    }}</a>
+                    }}</Link>
                     <Link
                         :href="
                             page.props.auth.user

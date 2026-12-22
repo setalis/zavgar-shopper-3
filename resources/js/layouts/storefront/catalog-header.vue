@@ -12,7 +12,6 @@ import {
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import HeaderSearch from '@/components/shop/header-search.vue';
 import LocaleSwitcher from '@/components/shop/locale-switcher.vue';
-import { businessInfo, deliveryInfo } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
@@ -95,17 +94,19 @@ const accountUrl = computed(() =>
             <div
                 class="flex flex-1 items-center justify-between gap-2 text-[10px] sm:justify-end sm:gap-5 sm:text-xs"
             >
-                <a :href="deliveryInfo">{{
+                <Link :href="localized(shop.delivery.url())">{{
                     t('shop.design.service.delivery.title')
-                }}</a>
+                }}</Link>
                 <Link :href="localized(shop.news.url())">{{
                     t('shop.footer.resources.news')
                 }}</Link>
                 <Link :href="localized(shop.contact.url())">{{
                     t('shop.footer.help.contact')
                 }}</Link>
-                <a :href="businessInfo" class="hidden sm:inline"
-                    >{{ t('shop.design.header.business') }} ↗</a
+                <Link
+                    :href="localized(shop.wholesale.url())"
+                    class="hidden sm:inline"
+                    >{{ t('shop.design.header.business') }} ↗</Link
                 >
                 <LocaleSwitcher />
             </div>

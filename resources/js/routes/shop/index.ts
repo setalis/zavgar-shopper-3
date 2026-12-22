@@ -806,8 +806,164 @@ search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     search.form = searchForm
 /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+export const delivery = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: delivery.url(options),
+    method: 'get',
+})
+
+delivery.definition = {
+    methods: ["get","head"],
+    url: '/delivery',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+delivery.url = (options?: RouteQueryOptions) => {
+    return delivery.definition.url + queryParams(options)
+}
+
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+delivery.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: delivery.url(options),
+    method: 'get',
+})
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+delivery.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: delivery.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+    const deliveryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: delivery.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+        deliveryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: delivery.url(options),
+            method: 'get',
+        })
+            /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/delivery'
+ */
+        deliveryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: delivery.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    delivery.form = deliveryForm
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+export const wholesale = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: wholesale.url(options),
+    method: 'get',
+})
+
+wholesale.definition = {
+    methods: ["get","head"],
+    url: '/opt',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+wholesale.url = (options?: RouteQueryOptions) => {
+    return wholesale.definition.url + queryParams(options)
+}
+
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+wholesale.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: wholesale.url(options),
+    method: 'get',
+})
+/**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+wholesale.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: wholesale.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+    const wholesaleForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: wholesale.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+        wholesaleForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: wholesale.url(options),
+            method: 'get',
+        })
+            /**
+* @see \Inertia\Controller::__invoke
+ * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+ * @route '/opt'
+ */
+        wholesaleForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: wholesale.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    wholesale.form = wholesaleForm
+/**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
 export const contact = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -822,7 +978,7 @@ contact.definition = {
 
 /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
 contact.url = (options?: RouteQueryOptions) => {
@@ -831,7 +987,7 @@ contact.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
 contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -840,7 +996,7 @@ contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
 contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -850,7 +1006,7 @@ contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
     const contactForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -860,7 +1016,7 @@ contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
         contactForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -869,7 +1025,7 @@ contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Shop\ContactController::contact
- * @see app/Http/Controllers/Shop/ContactController.php:18
+ * @see app/Http/Controllers/Shop/ContactController.php:19
  * @route '/contact'
  */
         contactForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1049,6 +1205,8 @@ brands: Object.assign(brands, brands),
 brand: Object.assign(brand, brand),
 news: Object.assign(news, newsB3a6f8),
 search: Object.assign(search, searchD2f59a),
+delivery: Object.assign(delivery, delivery),
+wholesale: Object.assign(wholesale, wholesale),
 contact: Object.assign(contact, contact50a660),
 cart: Object.assign(cart, cartB8cf73),
 wishlist: Object.assign(wishlist, wishlistE18b57),

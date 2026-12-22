@@ -9,15 +9,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\StoreContactRequest;
 use App\Mail\ContactMessage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class ContactController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('shop/contact');
+        $topic = $request->query('topic');
+        $initialTopic = is_string($topic) ? ContactTopic::tryFrom($topic) : null;
+
+        return Inertia::render('shop/contact', [
+            'initialTopic' => ($initialTopic ?? ContactTopic::Order)->value,
+        ]);
     }
 
     public function store(StoreContactRequest $request): RedirectResponse

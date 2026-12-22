@@ -12,7 +12,6 @@ import InputError from '@/components/input-error.vue';
 import PageHead from '@/components/shop/page-head.vue';
 import QtyStepper from '@/components/shop/qty-stepper.vue';
 import { useCart } from '@/composables/useCart';
-import { deliveryInfo } from '@/composables/useCatalogHome';
 import { useLocalizedRoute } from '@/composables/useLocalizedRoute';
 import { useShop } from '@/composables/useShop';
 import { useTrans } from '@/composables/useTrans';
@@ -358,10 +357,12 @@ function confirmClear(): void {
                 >
                     {{ t('shop.cart.proceed_checkout') }}
                 </button>
-                <a :href="deliveryInfo" class="zd-textlink mt-4"
+                <Link
+                    :href="localized(shop.delivery.url())"
+                    class="zd-textlink mt-4"
                     ><Truck class="size-4" aria-hidden="true" />{{
                         t('shop.design.service.delivery.title')
-                    }}</a
+                    }}</Link
                 >
             </aside>
         </div>
