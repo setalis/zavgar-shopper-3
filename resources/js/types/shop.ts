@@ -74,6 +74,13 @@ export type HomepageBanner = {
     background_type: 'gradient' | 'image';
     gradient: HomepageBannerTint | null;
     overlay_gradient: HomepageBannerTint | null;
+    accent_rotation: number;
+    accent_shadow: 'none' | 'soft' | 'hero';
+    secondary_button: {
+        text: string;
+        href: string;
+        style: 'outline' | 'yellow' | 'navy';
+    } | null;
     eyebrow_color: string | null;
     title_color: string | null;
     text_color: string | null;

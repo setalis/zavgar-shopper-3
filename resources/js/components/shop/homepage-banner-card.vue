@@ -20,7 +20,7 @@ const dark = computed(() => {
     const tint = props.banner.gradient;
 
     if (!tint) {
-        return hasBackground.value;
+        return hasBackground.value && !large.value;
     }
 
     const lightness = Number(tint.from.match(/oklch\(([\d.]+)/)?.[1]);
@@ -60,20 +60,41 @@ const accentStyle = computed(() => {
           }
         : {};
 });
-const href = computed(() => {
-    const value = props.banner.href?.trim();
+const buttonStyles = {
+    yellow: 'zd-yellow',
+    outline: 'zd-outline',
+    navy: 'bg-[#082748] text-white',
+};
+const buttons = computed(() => {
+    const { href, button_text, secondary_button } = props.banner;
 
-    if (!value || /^(?:javascript|data|vbscript):/i.test(value)) {
-        return null;
-    }
+    return [
+        { text: button_text, href, style: 'yellow' as const },
+        secondary_button,
+    ].flatMap((button, index) => {
+        const url = button?.href?.trim();
 
-    return value;
+        if (
+            !button?.text ||
+            !url ||
+            /^(?:javascript|data|vbscript):/i.test(url)
+        ) {
+            return [];
+        }
+
+        return [
+            {
+                index,
+                href: url,
+                text: button.text,
+                style: buttonStyles[button.style],
+                component: /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(url)
+                    ? 'a'
+                    : Link,
+            },
+        ];
+    });
 });
-const linkComponent = computed(() =>
-    href.value && /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(href.value)
-        ? 'a'
-        : Link,
-);
 </script>
 
 <template>
@@ -152,14 +173,19 @@ const linkComponent = computed(() =>
             >
                 {{ banner.description }}
             </p>
-            <component
-                :is="linkComponent"
-                v-if="href && banner.button_text"
-                :href="href"
-                class="zd-btn zd-yellow mt-5 self-start text-left"
-                >{{ banner.button_text }}
-                <ArrowRight class="size-4 shrink-0" aria-hidden="true"
-            /></component>
+            <div v-if="buttons.length" class="mt-5 flex flex-wrap gap-2.5">
+                <component
+                    :is="button.component"
+                    v-for="button in buttons"
+                    :key="button.index"
+                    :href="button.href"
+                    class="zd-btn max-w-full text-left"
+                    :class="button.style"
+                >
+                    <span class="min-w-0 wrap-anywhere">{{ button.text }}</span>
+                    <ArrowRight class="size-4 shrink-0" aria-hidden="true" />
+                </component>
+            </div>
         </div>
         <div
             v-if="hasAccent"
@@ -176,8 +202,14 @@ const linkComponent = computed(() =>
             />
             <img
                 :src="banner.accent_image!"
+                :style="{ transform: `rotate(${banner.accent_rotation}deg)` }"
                 :class="[
-                    'relative z-1 w-full object-contain drop-shadow-xl',
+                    'relative z-1 w-full object-contain',
+                    {
+                        'drop-shadow-xl': banner.accent_shadow === 'soft',
+                        'drop-shadow-[18px_20px_18px_#09284945]':
+                            banner.accent_shadow === 'hero',
+                    },
                     large
                         ? 'max-h-[350px] max-w-[85%]'
                         : 'max-h-[180px] max-w-[85%]',

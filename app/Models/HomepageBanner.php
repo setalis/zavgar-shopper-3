@@ -40,6 +40,11 @@ final class HomepageBanner extends Model implements SpatieHasMedia
         'highlight',
         'description',
         'button_text',
+        'secondary_button_text',
+        'secondary_button_url',
+        'secondary_button_style',
+        'accent_rotation',
+        'accent_shadow',
         'size',
         'placement',
         'background_type',
@@ -63,6 +68,9 @@ final class HomepageBanner extends Model implements SpatieHasMedia
      */
     protected $attributes = [
         'size' => 'medium',
+        'accent_rotation' => 0,
+        'accent_shadow' => 'soft',
+        'secondary_button_style' => 'outline',
         'placement' => 'bento',
         'background_type' => 'gradient',
         'cta_type' => 'url',
@@ -129,6 +137,7 @@ final class HomepageBanner extends Model implements SpatieHasMedia
             'highlight' => 'highlight',
             'description' => 'description',
             'button_text' => 'button_text',
+            'secondary_button_text' => 'secondary_button_text',
         ];
     }
 
@@ -163,6 +172,9 @@ final class HomepageBanner extends Model implements SpatieHasMedia
      *     highlight: string|null,
      *     description: string|null,
      *     button_text: string|null,
+     *     secondary_button: array{text: string, href: string, style: string}|null,
+     *     accent_rotation: int,
+     *     accent_shadow: string,
      *     href: string|null,
      *     background_type: string,
      *     gradient: array{token: string, from: string, to: string}|null,
@@ -190,6 +202,13 @@ final class HomepageBanner extends Model implements SpatieHasMedia
             'description' => $this->description,
             'button_text' => $href !== null ? $buttonText : null,
             'href' => $buttonText !== null ? $href : null,
+            'secondary_button' => filled($this->secondary_button_text) && filled($this->secondary_button_url) ? [
+                'text' => $this->secondary_button_text,
+                'href' => $this->secondary_button_url,
+                'style' => $this->secondary_button_style,
+            ] : null,
+            'accent_rotation' => $this->accent_rotation,
+            'accent_shadow' => $this->accent_shadow,
             'background_type' => $this->background_type->value,
             'gradient' => $this->tintPayload($this->gradient),
             'overlay_gradient' => $this->tintPayload($this->overlay_gradient),
@@ -235,6 +254,7 @@ final class HomepageBanner extends Model implements SpatieHasMedia
             'cta_type' => HomepageBannerCtaType::class,
             'is_enabled' => 'boolean',
             'position' => 'integer',
+            'accent_rotation' => 'integer',
         ];
     }
 

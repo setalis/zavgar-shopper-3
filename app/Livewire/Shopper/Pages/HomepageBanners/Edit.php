@@ -82,6 +82,9 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
             'eyebrow_color' => null,
             'title_color' => null,
             'text_color' => null,
+            'accent_rotation' => 0,
+            'accent_shadow' => 'soft',
+            'secondary_button_style' => 'outline',
             'cta_type' => HomepageBannerCtaType::Url->value,
             'is_enabled' => true,
         ]);
@@ -117,7 +120,7 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                                     ->label(__('backend.banners.button_text'))
                                     ->maxLength(255),
                                 CatalogEnglishFields::section(
-                                    ['eyebrow', 'title', 'highlight', 'description', 'button_text'],
+                                    ['eyebrow', 'title', 'highlight', 'description', 'button_text', 'secondary_button_text'],
                                     richDescription: false,
                                 ),
                                 Select::make('size')
@@ -196,6 +199,24 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                                     ->required(fn (Get $get): bool => $get('cta_type') === HomepageBannerCtaType::Brand->value)
                                     ->visible(fn (Get $get): bool => $get('cta_type') === HomepageBannerCtaType::Brand->value),
                             ]),
+                        Section::make(__('backend.banners.secondary_button'))
+                            ->compact()
+                            ->schema([
+                                TextInput::make('secondary_button_text')
+                                    ->label(__('backend.banners.button_text'))
+                                    ->maxLength(255)
+                                    ->requiredWith('secondary_button_url'),
+                                TextInput::make('secondary_button_url')
+                                    ->label(__('backend.banners.cta_url'))
+                                    ->placeholder('https://northsea.com.ua/advisor')
+                                    ->maxLength(2048)
+                                    ->regex('~^(?:https?://[^/\s]|/(?!/)|#[^\s])[^\s]*$~i')
+                                    ->requiredWith('secondary_button_text'),
+                                Select::make('secondary_button_style')
+                                    ->label(__('backend.banners.button_style'))
+                                    ->options(__('backend.banners.button_styles'))
+                                    ->required(),
+                            ]),
                     ])
                     ->columnSpan(['lg' => 2]),
                 Group::make()
@@ -240,6 +261,17 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                                     ->collection(HomepageBanner::MEDIA_ACCENT)
                                     ->image()
                                     ->maxSize(config('shopper.media.max_size.images')),
+                                TextInput::make('accent_rotation')
+                                    ->label(__('backend.banners.accent_rotation'))
+                                    ->integer()
+                                    ->minValue(-30)
+                                    ->maxValue(30)
+                                    ->suffix('°')
+                                    ->required(),
+                                Select::make('accent_shadow')
+                                    ->label(__('backend.banners.accent_shadow'))
+                                    ->options(__('backend.banners.shadows'))
+                                    ->required(),
                                 Toggle::make('is_enabled')
                                     ->label(__('backend.banners.visibility'))
                                     ->default(true),

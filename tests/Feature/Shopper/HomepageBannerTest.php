@@ -190,6 +190,61 @@ test('admins can update a homepage banner', function (): void {
         ->and($banner->cta_url)->toBe('/categories');
 });
 
+test('admins can configure image effects and an optional second banner button', function (): void {
+    $banner = HomepageBanner::factory()->create(['cta_url' => '/shop']);
+
+    expect($banner->toStorefrontArray()['secondary_button'])->toBeNull();
+
+    Livewire::actingAs($this->admin)
+        ->test(Edit::class, ['banner' => $banner])
+        ->set('data.accent_rotation', -4)
+        ->set('data.accent_shadow', 'hero')
+        ->set('data.secondary_button_text', 'Підібрати оливу')
+        ->set('data.english.secondary_button_text', 'Find oil')
+        ->set('data.secondary_button_url', 'https://northsea.com.ua/advisor')
+        ->set('data.secondary_button_style', 'navy')
+        ->call('store')
+        ->assertHasNoErrors();
+
+    expect($banner->refresh()->toStorefrontArray())->toMatchArray([
+        'accent_rotation' => -4,
+        'accent_shadow' => 'hero',
+        'secondary_button' => [
+            'text' => 'Підібрати оливу',
+            'href' => 'https://northsea.com.ua/advisor',
+            'style' => 'navy',
+        ],
+    ]);
+
+    Livewire::actingAs($this->admin)
+        ->test(Edit::class, ['banner' => $banner])
+        ->assertSet('data.english.secondary_button_text', 'Find oil')
+        ->set('data.secondary_button_text', '')
+        ->set('data.secondary_button_url', '')
+        ->set('data.accent_shadow', 'none')
+        ->call('store')
+        ->assertHasNoErrors();
+
+    expect($banner->refresh()->toStorefrontArray())->toMatchArray([
+        'secondary_button' => null,
+        'accent_shadow' => 'none',
+    ]);
+});
+
+test('banner settings reject excessive rotation and incomplete or unsafe second links', function (): void {
+    $banner = HomepageBanner::factory()->create(['cta_url' => '/shop']);
+
+    Livewire::actingAs($this->admin)
+        ->test(Edit::class, ['banner' => $banner])
+        ->set('data.accent_rotation', 31)
+        ->set('data.secondary_button_text', 'Details')
+        ->call('store')
+        ->assertHasErrors(['data.accent_rotation', 'data.secondary_button_url'])
+        ->set('data.secondary_button_url', 'javascript:alert(1)')
+        ->call('store')
+        ->assertHasErrors(['data.secondary_button_url' => 'regex']);
+});
+
 test('admins can set and clear banner eyebrow, title and text colors independently', function (): void {
     $banner = HomepageBanner::factory()->create(['cta_url' => '/shop']);
 

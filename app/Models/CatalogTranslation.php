@@ -30,6 +30,7 @@ final class CatalogTranslation extends Model
         'eyebrow',
         'highlight',
         'button_text',
+        'secondary_button_text',
     ];
 
     protected $fillable = [
@@ -45,6 +46,7 @@ final class CatalogTranslation extends Model
         'eyebrow',
         'highlight',
         'button_text',
+        'secondary_button_text',
     ];
 
     /**
