@@ -79,6 +79,9 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
             'background_type' => HomepageBannerBackgroundType::Gradient->value,
             'gradient' => null,
             'overlay_gradient' => null,
+            'eyebrow_color' => null,
+            'title_color' => null,
+            'text_color' => null,
             'cta_type' => HomepageBannerCtaType::Url->value,
             'is_enabled' => true,
         ]);
@@ -206,6 +209,16 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                                     ->inline()
                                     ->live()
                                     ->required(),
+                                GradientSwatchPicker::make('eyebrow_color')
+                                    ->label(__('backend.banners.eyebrow_color'))
+                                    ->nullable(),
+                                GradientSwatchPicker::make('title_color')
+                                    ->label(__('backend.banners.title_color'))
+                                    ->nullable(),
+                                GradientSwatchPicker::make('text_color')
+                                    ->label(__('backend.banners.text_color'))
+                                    ->visible(fn (): bool => ! $this->isPromo())
+                                    ->nullable(),
                                 GradientSwatchPicker::make('gradient')
                                     ->label(__('backend.banners.gradient'))
                                     ->helperText(__('backend.banners.gradient_help'))

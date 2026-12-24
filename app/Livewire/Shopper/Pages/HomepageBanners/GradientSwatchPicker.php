@@ -27,7 +27,11 @@ final class GradientSwatchPicker extends Field implements HasEmbeddedView
         >
             <style>
                 .homepage-banner-tints { display: flex; flex-direction: column; gap: 0.65rem; }
-                .homepage-banner-tints .swatch-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+                .homepage-banner-tints .swatch-row {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr));
+                    gap: 0.5rem;
+                }
                 .homepage-banner-tints button {
                     cursor: pointer;
                     margin: 0;
@@ -39,10 +43,9 @@ final class GradientSwatchPicker extends Field implements HasEmbeddedView
                 .homepage-banner-tints .chip {
                     display: grid;
                     place-items: center;
-                    width: 1.65rem;
-                    height: 1.65rem;
-                    border-radius: 9999px;
-                    box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.18);
+                    width: 100%;
+                    height: 2rem;
+                    border-radius: 0.45rem;
                 }
                 .homepage-banner-tints button.is-selected .chip,
                 .homepage-banner-tints button:focus-visible .chip {
@@ -54,7 +57,7 @@ final class GradientSwatchPicker extends Field implements HasEmbeddedView
                     color: #94a3b8;
                     font-size: 1.05rem;
                     line-height: 1;
-                    border-radius: 0.45rem;
+                    box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.18);
                 }
                 .homepage-banner-tints .shade-row { display: flex; gap: 0.2rem; width: 100%; }
                 .homepage-banner-tints .shade-row button { flex: 1; min-width: 0; }
@@ -81,7 +84,8 @@ final class GradientSwatchPicker extends Field implements HasEmbeddedView
                 </button>
                 <?php foreach (HomepageBannerColor::cases() as $color) { ?>
                     <?php
-                    $preview = TailwindTint::of($color);
+                    $preview = TailwindTint::of($color, HomepageBannerShade::Shade500);
+                    $label = $color->getLabel().' ('.$preview->value().')';
                     $token = $selected?->color === $color
                         ? $selected->value()
                         : $preview->value();
@@ -89,8 +93,9 @@ final class GradientSwatchPicker extends Field implements HasEmbeddedView
                     ?>
                     <button
                         type="button"
-                        title="<?= e((string) $color->getLabel()) ?>"
-                        aria-label="<?= e((string) $color->getLabel()) ?>"
+                        title="<?= e($label) ?>"
+                        aria-label="<?= e($label) ?>"
+                        aria-pressed="<?= $isActive ? 'true' : 'false' ?>"
                         wire:click="$set('<?= e($statePath) ?>', '<?= e($token) ?>')"
                         class="<?= $isActive ? 'is-selected' : '' ?>"
                         <?php if ($isDisabled) { ?> disabled <?php } ?>

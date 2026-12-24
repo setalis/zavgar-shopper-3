@@ -190,6 +190,37 @@ test('admins can update a homepage banner', function (): void {
         ->and($banner->cta_url)->toBe('/categories');
 });
 
+test('admins can set and clear banner eyebrow, title and text colors independently', function (): void {
+    $banner = HomepageBanner::factory()->create(['cta_url' => '/shop']);
+
+    Livewire::actingAs($this->admin)
+        ->test(Edit::class, ['banner' => $banner])
+        ->set('data.eyebrow_color', 'green-600')
+        ->set('data.title_color', 'blue-800')
+        ->set('data.text_color', 'orange-300')
+        ->call('store')
+        ->assertHasNoErrors();
+
+    expect($banner->refresh()->toStorefrontArray())->toMatchArray([
+        'eyebrow_color' => TailwindTint::parse('green-600')->oklch(),
+        'title_color' => TailwindTint::parse('blue-800')->oklch(),
+        'text_color' => TailwindTint::parse('orange-300')->oklch(),
+    ]);
+
+    Livewire::actingAs($this->admin)
+        ->test(Edit::class, ['banner' => $banner])
+        ->assertSet('data.eyebrow_color', 'green-600')
+        ->assertSet('data.title_color', 'blue-800')
+        ->set('data.eyebrow_color', '')
+        ->set('data.title_color', '')
+        ->call('store')
+        ->assertHasNoErrors();
+
+    expect($banner->refresh()->title_color)->toBeNull()
+        ->and($banner->toStorefrontArray()['eyebrow_color'])->toBeNull()
+        ->and($banner->text_color->value())->toBe('orange-300');
+});
+
 test('admins can save a gradient tint on an image banner', function (): void {
     $banner = HomepageBanner::factory()->create([
         'title' => 'Photo banner',

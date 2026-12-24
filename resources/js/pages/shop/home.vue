@@ -29,6 +29,8 @@ import {
     Wrench,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import BentoHero from '@/components/shop/bento-hero.vue';
+import RegistrationOfferBanner from '@/components/shop/registration-offer-banner.vue';
 import DiscountBanners from '@/components/shop/discount-banners.vue';
 import ProductCard from '@/components/shop/product-card.vue';
 import { oilAdvisor, useCatalogHome } from '@/composables/useCatalogHome';
@@ -205,20 +207,6 @@ const visibleProducts = computed(() =>
     ).slice(0, 8),
 );
 
-// The design supplies a default hero; the admin's featured banner can replace its content.
-const hero = computed(
-    () =>
-        props.bentoBanners.find((banner) => banner.size === 'large') ??
-        props.bentoBanners[0],
-);
-const promotions = computed(() => [
-    ...props.promoBanners,
-    ...props.bentoBanners.filter((banner) => banner.id !== hero.value?.id),
-]);
-const heroImage = computed(
-    () => hero.value?.accent_image ?? '/images/storefront/wave-power.webp',
-);
-
 const services = computed(() => [
     { key: 'delivery', icon: Truck, href: localized(shop.delivery.url()) },
     { key: 'advisor', icon: CarFront, href: oilAdvisor },
@@ -266,74 +254,7 @@ const guideItems = [
             >
         </nav>
 
-        <section class="zd-hero" aria-labelledby="storefront-hero">
-            <div class="zd-hero-copy">
-                <p class="zd-kicker">
-                    <i />{{ hero?.eyebrow || t('shop.design.hero.kicker') }}
-                </p>
-                <h1 id="storefront-hero">
-                    <template v-if="hero?.title"
-                        >{{ hero.title
-                        }}<span v-if="hero.highlight">
-                            {{ hero.highlight }}</span
-                        ></template
-                    >
-                    <template v-else
-                        >{{ t('shop.design.hero.title1') }}<br />{{
-                            t('shop.design.hero.title2')
-                        }}<span>.</span></template
-                    >
-                </h1>
-                <p
-                    class="max-w-[29rem] text-sm leading-relaxed text-[#3f5c75] sm:text-[17px]"
-                >
-                    {{ hero?.description || t('shop.design.hero.body') }}
-                </p>
-                <div class="zd-hero-ctas mt-5 flex flex-wrap gap-2.5 sm:mt-6">
-                    <a
-                        v-if="
-                            hero?.href?.match(/^https?:\/\//i) &&
-                            hero.button_text
-                        "
-                        :href="hero.href"
-                        class="zd-btn zd-yellow"
-                        >{{ hero.button_text }} <ArrowRight class="size-4"
-                    /></a>
-                    <Link
-                        v-else-if="hero?.href && hero.button_text"
-                        :href="hero.href"
-                        class="zd-btn zd-yellow"
-                        >{{ hero.button_text }} <ArrowRight class="size-4"
-                    /></Link>
-                    <a v-else href="#categories" class="zd-btn zd-yellow"
-                        >{{ t('shop.design.hero.catalog') }}
-                        <ArrowRight class="size-4"
-                    /></a>
-                    <a :href="oilAdvisor" class="zd-btn zd-outline"
-                        >{{ t('shop.design.advisor.cta') }}
-                        <ArrowRight class="size-4"
-                    /></a>
-                </div>
-            </div>
-            <div class="zd-hero-art" aria-hidden="true">
-                <img
-                    v-if="hero?.background_image"
-                    :src="hero.background_image"
-                    alt=""
-                    class="zd-hero-bg"
-                />
-                <span v-else class="zd-hero-word">WAVE</span>
-                <img
-                    :src="heroImage"
-                    class="zd-hero-pack"
-                    alt=""
-                    fetchpriority="high"
-                />
-                <span v-if="!hero?.accent_image" class="zd-art-caption"
-                    ><strong>WAVE POWER</strong>NORTH SEA LUBRICANTS</span
-                >
-            </div>
-        </section>
+        <BentoHero :banners="bentoBanners" />
 
         <section
             id="categories"
@@ -463,6 +384,8 @@ const guideItems = [
                 >
             </component>
         </section>
+
+        <DiscountBanners :banners="promoBanners" />
 
         <section
             class="zd-block zd-finder"
@@ -679,7 +602,7 @@ const guideItems = [
             </div>
         </section>
 
-        <DiscountBanners v-if="promotions.length" :banners="promotions" />
+        <RegistrationOfferBanner class="px-0 md:px-0" />
         <div
             v-if="featuredCollections.length"
             class="mt-7 flex flex-wrap gap-2"
