@@ -217,6 +217,17 @@ return [
             'rejected' => 'Відхилено',
         ],
     ],
+    'filter_order' => [
+        'attributes' => 'Порядок фільтрів',
+        'description' => 'Перетягніть атрибути. Цей порядок діє в категоріях без власних або успадкованих налаштувань.',
+        'sort' => 'Сортувати значення',
+        'options' => [
+            'text_asc' => 'А → Я',
+            'text_desc' => 'Я → А',
+            'number_asc' => '1 → 100',
+            'number_desc' => '100 → 1',
+        ],
+    ],
     'attribute_imports' => [
         'export_action' => 'Експорт',
         'import_action' => 'Імпорт',

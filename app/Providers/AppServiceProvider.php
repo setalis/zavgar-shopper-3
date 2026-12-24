@@ -15,6 +15,7 @@ use App\Livewire\Shopper\Pages\Product\Attributes as ProductAttributes;
 use App\Livewire\Shopper\Pages\Product\Index as ProductIndex;
 use App\Livewire\Shopper\SlideOvers\AddProduct;
 use App\Livewire\Shopper\SlideOvers\AddVariant;
+use App\Livewire\Shopper\SlideOvers\AttributeValues;
 use App\Livewire\Shopper\SlideOvers\ChooseProductAttributes;
 use App\Livewire\Shopper\SlideOvers\GenerateVariants;
 use App\Livewire\Shopper\SlideOvers\ImportAttributesXlsx;
@@ -47,6 +48,7 @@ use Shopper\Core\Contracts\StockReserver;
 use Shopper\Core\Enum\DiscountEligibility;
 use Shopper\Core\Events\Products\ProductImportCompleted;
 use Shopper\Core\Import\ImportManager;
+use Shopper\Core\Models\AttributeValue;
 use Shopper\Navigation\Product\Sections\InventorySection;
 use Shopper\Sidebar\SidebarBuilder;
 
@@ -118,6 +120,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        AttributeValue::creating(function (AttributeValue $value): void {
+            $value->position ??= 1 + (int) AttributeValue::query()->where('attribute_id', $value->attribute_id)->max('position');
+        });
+
         $this->registerProductVariantOptions();
         $this->bustPublishedFilamentAssetCache();
         $this->registerProductExcelImport();
@@ -144,6 +150,7 @@ class AppServiceProvider extends ServiceProvider
         );
 
         Livewire::component('shopper-slide-overs.import-xlsx', ImportXlsx::class);
+        Livewire::component('shopper-slide-overs.attribute-values', AttributeValues::class);
         Livewire::component('shopper-slide-overs.import-attributes-xlsx', ImportAttributesXlsx::class);
 
         $this->app['events']->listen(ProductImportCompleted::class, NotifyQueuedProductImports::class);

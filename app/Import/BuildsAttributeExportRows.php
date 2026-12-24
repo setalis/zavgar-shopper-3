@@ -21,7 +21,10 @@ final class BuildsAttributeExportRows
 
         $attributes = Attribute::query()
             ->with('values')
-            ->lazyById(self::CHUNK_SIZE);
+            ->orderByRaw('filter_position IS NULL')
+            ->orderBy('filter_position')
+            ->orderBy('id')
+            ->lazy(self::CHUNK_SIZE);
 
         foreach ($attributes as $attribute) {
             yield $this->row($attribute);

@@ -82,7 +82,9 @@ final class BuildCategoryAttributeFilters
             ->groupBy('attribute_id')
             ->map(fn (Collection $group): ?array => $this->mapAttributeGroup($group))
             ->filter()
-            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->sort(fn (array $left, array $right): int => ($left['position'] <=> $right['position'])
+                ?: strnatcasecmp($left['name'], $right['name']))
+            ->map(fn (array $facet): array => array_diff_key($facet, ['position' => true]))
             ->values()
             ->all();
     }
@@ -138,7 +140,7 @@ final class BuildCategoryAttributeFilters
 
     /**
      * @param  Collection<int, AttributeProduct>  $group
-     * @return array{id: int, name: string, slug: string, type: string, values: list<array{key: string, label: string}>}|null
+     * @return array{id: int, position: int, name: string, slug: string, type: string, values: list<array{key: string, label: string}>}|null
      */
     private function mapAttributeGroup(Collection $group): ?array
     {
@@ -156,10 +158,8 @@ final class BuildCategoryAttributeFilters
             ->map(fn (AttributeProduct $row): ?array => $this->mapValue($row, $localizer))
             ->filter()
             ->unique('key')
-            ->sortBy([
-                fn (array $value): int => $value['position'],
-                fn (array $value): string => mb_strtolower($value['label']),
-            ])
+            ->sort(fn (array $left, array $right): int => ($left['position'] <=> $right['position'])
+                ?: strnatcmp(mb_strtolower($left['label']), mb_strtolower($right['label'])))
             ->map(fn (array $value): array => [
                 'key' => $value['key'],
                 'label' => $value['label'],
@@ -173,6 +173,7 @@ final class BuildCategoryAttributeFilters
 
         return [
             'id' => $attribute->id,
+            'position' => $attribute->filter_position ?? PHP_INT_MAX,
             'name' => $attribute->name,
             'slug' => $attribute->slug,
             'type' => $attribute->type->value,
@@ -193,7 +194,7 @@ final class BuildCategoryAttributeFilters
             return [
                 'key' => $attributeValue->key,
                 'label' => filled($attributeValue->value) ? $attributeValue->value : $attributeValue->key,
-                'position' => $attributeValue->position,
+                'position' => $attributeValue->position ?? PHP_INT_MAX - 1,
             ];
         }
 

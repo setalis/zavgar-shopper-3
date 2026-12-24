@@ -217,6 +217,17 @@ return [
             'rejected' => 'Rejected',
         ],
     ],
+    'filter_order' => [
+        'attributes' => 'Filter order',
+        'description' => 'Drag attributes into order. This applies to categories without custom or inherited filters.',
+        'sort' => 'Sort values',
+        'options' => [
+            'text_asc' => 'A → Z',
+            'text_desc' => 'Z → A',
+            'number_asc' => '1 → 100',
+            'number_desc' => '100 → 1',
+        ],
+    ],
     'attribute_imports' => [
         'export_action' => 'Export',
         'import_action' => 'Import',

@@ -63,17 +63,20 @@ final class ImportsAttributeRows
             return;
         }
 
-        foreach ($row->values as $position => $value) {
-            AttributeValue::updateOrCreate(
-                [
-                    'attribute_id' => $attribute->id,
-                    'key' => $value['key'],
-                ],
-                [
-                    'value' => $value['value'],
-                    'position' => $position + 1,
-                ],
-            );
+        $position = (int) $attribute->values()->max('position');
+
+        foreach ($row->values as $value) {
+            $record = AttributeValue::firstOrNew([
+                'attribute_id' => $attribute->id,
+                'key' => $value['key'],
+            ]);
+
+            if (! $record->exists) {
+                $record->position = ++$position;
+            }
+
+            $record->value = $value['value'];
+            $record->save();
         }
     }
 }

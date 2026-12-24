@@ -195,6 +195,7 @@ test('an existing attribute is updated and values missing from the file stay', f
         ->and($attribute->description)->toBe('Розмір товару')
         ->and($attribute->is_enabled)->toBeTrue()
         ->and($attribute->is_filterable)->toBeTrue()
+        ->and($attribute->values()->orderBy('position')->pluck('key')->all())->toBe(['m', 's', 'l'])
         ->and($attribute->values()->orderBy('key')->pluck('value', 'key')->all())->toBe([
             'l' => 'L',
             'm' => 'Medium',
@@ -350,4 +351,43 @@ test('admins can import attributes from an uploaded excel file', function (): vo
 
     expect(Attribute::query()->where('slug', 'material')->exists())->toBeFalse()
         ->and(PendingAttribute::query()->where('slug', 'material')->value('name'))->toBe('Material');
+});
+
+test('admins can order filters and sort their values', function (): void {
+    [$size, $color] = Attribute::factory()->count(2)->create(['type' => FieldType::Select, 'is_filterable' => true]);
+
+    Livewire::actingAs($this->admin)->test(AttributeBrowse::class)
+        ->callAction(TestAction::make('filterOrder')->table(), data: [
+            'attributes' => [$color->only('id', 'name'), $size->only('id', 'name')],
+        ])->assertHasNoErrors();
+
+    expect($color->refresh()->filter_position)->toBe(1)
+        ->and($size->refresh()->filter_position)->toBe(2);
+
+    [$ten, $two] = $size->values()->createMany([
+        ['key' => 'ten', 'value' => '10'],
+        ['key' => 'two', 'value' => '2'],
+    ]);
+
+    $panel = Livewire::actingAs($this->admin)->test('shopper-slide-overs.attribute-values', ['attributeId' => $size->id])
+        ->callAction(TestAction::make('sortValues')->table(), data: ['order' => 'number_asc'])
+        ->assertHasNoErrors();
+    expect($two->refresh()->position)->toBe(1);
+
+    $panel->callAction(TestAction::make('sortValues')->table(), data: ['order' => 'number_desc']);
+    expect($ten->refresh()->position)->toBe(1)->and($two->refresh()->position)->toBe(2);
+
+    $panel->call('reorderTable', [$two->id, $ten->id]);
+    expect($two->refresh()->position)->toBe(1)->and($ten->refresh()->position)->toBe(2);
+
+    $color->values()->createMany([
+        ['key' => 'green', 'value' => 'Зелений'],
+        ['key' => 'blue', 'value' => 'Блакитний'],
+        ['key' => 'purple', 'value' => 'Єжевичний'],
+    ]);
+    $colors = Livewire::actingAs($this->admin)->test('shopper-slide-overs.attribute-values', ['attributeId' => $color->id]);
+    $colors->callAction(TestAction::make('sortValues')->table(), data: ['order' => 'text_asc']);
+    expect($color->values()->orderBy('position')->pluck('key')->all())->toBe(['blue', 'purple', 'green']);
+    $colors->callAction(TestAction::make('sortValues')->table(), data: ['order' => 'text_desc']);
+    expect($color->values()->orderBy('position')->pluck('key')->all())->toBe(['green', 'purple', 'blue']);
 });

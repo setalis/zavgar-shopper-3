@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Product\BuildCategoryAttributeFilters;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -187,6 +188,12 @@ test('attribute filters include only filterable attributes from published produc
             ->where('attributeFilters.1.values.0.key', 'ukraine')
             ->where('attributeFilters.1.values.0.label', 'Ukraine')
         );
+
+    $origin->update(['filter_position' => 1]);
+    $camera->options()->attach($origin->id, ['attribute_value_id' => $japan->id]);
+    $filters = resolve(BuildCategoryAttributeFilters::class)->attributeFacets([$cameras->id]);
+    expect(array_column($filters, 'slug'))->toBe(['origin', 'material'])
+        ->and(array_column($filters[0]['values'], 'key'))->toBe(['ukraine', 'japan']);
 });
 
 test('filtering by a single attribute value narrows the product list', function (): void {

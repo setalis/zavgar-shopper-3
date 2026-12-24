@@ -63,7 +63,7 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                             ->hiddenLabel()
                             ->addActionLabel(__('backend.category_filters.add_group'))
                             ->defaultItems(0)
-                            ->reorderable()
+                            ->reorderableWithButtons()->reorderableWithDragAndDrop()
                             ->collapsible()
                             ->itemLabel(fn (array $state): ?string => filled($state['name'] ?? null)
                                 ? (string) $state['name']
@@ -77,7 +77,7 @@ final class Edit extends AbstractPageComponent implements HasActions, HasSchemas
                                     ->label(__('backend.category_filters.parameters'))
                                     ->addActionLabel(__('backend.category_filters.add_parameter'))
                                     ->defaultItems(0)
-                                    ->reorderable()
+                                    ->reorderableWithButtons()->reorderableWithDragAndDrop()
                                     ->schema([
                                         Select::make('type')
                                             ->label(__('backend.category_filters.parameter'))
